@@ -9,8 +9,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.subsystems.Shooter;
-import frc.robot.subsystems.Vision;
+import frc.robot.subsystems.*;
 import frc.robot.commands.*;
 import static edu.wpi.first.units.Units.RPM;
 
@@ -23,10 +22,12 @@ public class RobotContainer {
   private final PhotonCamera camera1;
   private final PhotonCamera camera2;
   private final Vision vision;
+  private final Swerve swerve;
   
   public RobotContainer() {
     shooter = new Shooter();
     controller = new XboxController(0);
+    swerve = new Swerve();
 
     camera1 = new PhotonCamera("photonvision1");
     camera2 = new PhotonCamera("photonvision2");
@@ -41,7 +42,7 @@ public class RobotContainer {
     shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
 
     Trigger alignToDepot = new Trigger(() -> controller.getAButton());
-    alignToDepot.whileTrue(VisionCommands.alignToDepot(vision));
+    alignToDepot.whileTrue(VisionCommands.alignToDepot(vision, swerve));
 
   }  
 
