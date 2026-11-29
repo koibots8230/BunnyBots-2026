@@ -14,4 +14,11 @@ public class Vision extends SubsystemBase {
         camera1 = cam1;
         camera2 = cam2;
     }
+
+    private PhotonTrackedTarget getTargetFromCam(PhotonCamera camera) {
+        var results = camera.getAllUnreadResults();
+        if (results.isEmpty()) return null;
+        var result = results.get(results.size() - 1);
+        return result.hasTargets() ? result.getBestTarget() : null;
+    }
 }
