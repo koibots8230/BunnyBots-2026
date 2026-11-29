@@ -6,17 +6,16 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.VisionConstants;
-import org.photonvision.PhotonCamera;
+import frc.robot.subsystems.Vision;
 import org.photonvision.targeting.PhotonTrackedTarget;
-import org.photonvision.targeting.PhotonPipelineResult;
 
 public class VisionCommands {
-    public static Command alignToDepot(PhotonCamera camera) {
+    public static Command alignToDepot(Vision vision) {
         PIDController turnPID = new PIDController(VisionConstants.TURN_PID.kp, 0, 0);
         turnPID.setSetpoint(0);
 
         return Commands.run(() -> {
-            PhotonTrackedTarget depotTarget = getDepotTarget(camera);
+            PhotonTrackedTarget depotTarget = vision.getBestTarget();
 
             double turnToDepot = 0.0;
             boolean depotVisible = (depotTarget != null);
@@ -33,15 +32,5 @@ public class VisionCommands {
             SmartDashboard.putBoolean("Vision/Depot Visible", depotVisible);
             SmartDashboard.putNumber("Vision/Turn to Depot", turnToDepot);
         }).finallyDo(() -> turnPID.close());
-    }
-
-    private static PhotonTrackedTarget getDepotTarget(PhotonCamera camera) {
-        var results = camera.getAllUnreadResults();
-        if (results.isEmpty()) return null;
-
-        PhotonPipelineResult latestResult = results.get(results.size() - 1);
-        if (!latestResult.hasTargets()) return null;
-
-        return latestResult.getBestTarget();
     }
 }
