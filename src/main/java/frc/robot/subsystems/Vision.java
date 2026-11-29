@@ -7,5 +7,11 @@ import org.photonvision.targeting.PhotonTrackedTarget;
 
 @Logged
 public class Vision extends SubsystemBase {
-    
+    private final PhotonCamera camera1;
+    private final PhotonCamera camera2;
+
+    public Vision(PhotonCamera cam1, PhotonCamera cam2) {
+        camera1 = cam1;
+        camera2 = cam2;
+    }
 }
