@@ -8,9 +8,10 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.subsystems.Vision;
 import org.photonvision.targeting.PhotonTrackedTarget;
+import frc.robot.subsystems.Swerve;
 
 public class VisionCommands {
-    public static Command alignToDepot(Vision vision) {
+    public static Command alignToDepot(Vision vision, Swerve swerve) {
         PIDController turnPID = new PIDController(VisionConstants.TURN_PID.kp, 0, 0);
         turnPID.setSetpoint(0);
 
@@ -31,6 +32,9 @@ public class VisionCommands {
 
             SmartDashboard.putBoolean("Vision/Depot Visible", depotVisible);
             SmartDashboard.putNumber("Vision/Turn to Depot", turnToDepot);
-        }).finallyDo(() -> turnPID.close());
+
+            swerve.drive(0, 0, turnToDepot, false);
+        }, swerve)
+        .finallyDo(() -> turnPID.close());
     }
 }
