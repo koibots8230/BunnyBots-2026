@@ -71,7 +71,7 @@ public class Shooter extends SubsystemBase {
   }
 
   public boolean atSpeed() {
-    return velocity.in(RPM) > setpoint.in(RPM) - 20.0;
+    return Math.abs(velocity.in(RPM) -  setpoint.in(RPM)) < 20.0;
   }
 
   public Command setVelocityCommand(AngularVelocity velocity) {
