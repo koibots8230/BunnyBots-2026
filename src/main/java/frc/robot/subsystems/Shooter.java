@@ -17,7 +17,6 @@ import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -71,13 +70,6 @@ public class Shooter extends SubsystemBase {
 
   public boolean atSpeed() {
     return velocity.in(RPM) > setpoint.in(RPM) - 20.0;
-  }
-
-  public void updateLiveTuning() {
-    motorConfig.closedLoop.p(SmartDashboard.getNumber("Shooter/KP", ShooterConstants.KP));
-    motorConfig.closedLoop.feedForward.kV(SmartDashboard.getNumber("Shooter/KV", ShooterConstants.KV));
-    motor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-    motorController = motor.getClosedLoopController();
   }
 
   public Command setVelocityCommand(AngularVelocity velocity) {
