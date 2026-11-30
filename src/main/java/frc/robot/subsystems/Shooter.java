@@ -3,8 +3,10 @@ package frc.robot.subsystems;
 import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.wpilibj.drive.RobotDriveBase.MotorType;
 import edu.wpi.first.wpilibj.motorcontrol.Spark;
+import frc.lib.util.FeedforwardGains;
 import frc.robot.Constants;
 import frc.robot.Robot;
+import frc.robot.ShooterSim;
 
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.RPM;
@@ -14,8 +16,8 @@ import org.opencv.dnn.Net;
 
 //imports for simulators
 import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
-import edu.wpi.first.networktables.GenericEntry;
+//import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+//import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableEntry;
 import edu.wpi.first.networktables.NetworkTableInstance;
@@ -55,18 +57,25 @@ public class Shooter extends SubsystemBase{
     private AngularVelocity fixedMotorVelocity;
     private Current fixedMotorCurrent;
     private AngularVelocity fixedMotorSetpoint;
+    private double currentFeedForwardkV;
+
+
+    private ShooterSim shooterSim; 
 
 
     public Shooter() {
         fixedMotor = new SparkFlex(Constants.shooterConstants.MOTOR_ID, SparkLowLevel.MotorType.kBrushless);
         fixedMotorConfig = new SparkFlexConfig();
         fixedMotorConfig.closedLoop.feedForward.kV(Constants.shooterConstants.FIXEDMOTOR_FEEDFORWARD.kv);// Example of value, adjust as needed
+        
+        currentFeedForwardkV = Constants.shooterConstants.FIXEDMOTOR_FEEDFORWARD.kv;
+        
         fixedMotorConfig.closedLoop.p(Constants.shooterConstants.FIXEDMOTOR_PID.kp);
         fixedMotorConfig.idleMode(IdleMode.kCoast);
         fixedMotorConfig.smartCurrentLimit((int) Constants.shooterConstants.FIXEDMOTOR_CURRENT_LIMIT.in(Amps));
         fixedMotorConfig.inverted(true); 
         fixedMotor.configure(fixedMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        shooterEnabled.setBoolean(false);
+        shooterEnabled.setDefaultBoolean(false);
 
         fixedMotorController = fixedMotor.getClosedLoopController();
 
@@ -75,6 +84,10 @@ public class Shooter extends SubsystemBase{
         fixedMotorVelocity = RPM.of(0); // Example velocity, adjust as needed
         fixedMotorCurrent = Amps.of(0); // Example current, adjust as needed
         fixedMotorSetpoint = RPM.of(0); // Example setpoint, adjust as needed
+
+        if (RobotBase.isSimulation()) {
+            shooterSim = new ShooterSim(fixedMotor);
+        }
     
     }
 
@@ -96,19 +109,44 @@ public class Shooter extends SubsystemBase{
              */
             //This code is for elastic
 
-            boolean enabled = shooterEnabled.getBoolean(false);
+
+            //For button "Enabled", testing in simulator
+            /*boolean enabled = shooterEnabled.getBoolean(false);
             if (RobotBase.isSimulation()) {
-                fixedMotor.set(0.20);
-            } else {
-                fixedMotor.stopMotor();
+                if (enabled) {
+                    fixedMotor.set(0.20);
+                } else {
+                    fixedMotor.stopMotor();
             }
-            shooterTable.getEntry("MotorOutput").setDouble(enabled ? 0.20 : 0.0 );
         }
+            /* */
+
+        
+            
+            shooterTable.getEntry("TargetRPM").setDouble(fixedMotorSetpoint.in(RPM));
+            shooterTable.getEntry("ActualRPM").setDouble(fixedMotorVelocity.in(RPM));
+            shooterTable.getEntry("MotorCurrent").setDouble(fixedMotorCurrent.in(Amps));
+            shooterTable.getEntry("MotorVoltage").setDouble(fixedMotorVoltage.in(Volts));
+            shooterTable.getEntry("AtSpeed").setBoolean(atSpeed());
+            shooterTable.getEntry("CurrentKvFeedForward").setDouble(currentFeedForwardkV);
+    }
     
 
     public void simulationPeriodic() {
         // This method will be called once per scheduler run during simulation
-        fixedMotorVelocity = fixedMotorSetpoint;
+    if (shooterSim != null) {
+
+        shooterSim.update();
+
+        shooterTable.getEntry("SimulatedFlywheelRPM")
+            .setDouble(shooterSim.getFlywheelRPM());
+
+        shooterTable.getEntry("SimulatedMotorCurrent")
+            .setDouble(shooterSim.getMotorCurrent());
+
+    }
+
+        //fixedMotorVelocity = fixedMotorSetpoint; Not using, but in refrense code
     }
 
     private void shoot(AngularVelocity fixedMotorVelocity) {
@@ -131,7 +169,39 @@ public class Shooter extends SubsystemBase{
         .getEntry();
 */
     private final NetworkTable shooterTable = NetworkTableInstance.getDefault().getTable("Shooter");
-
     private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled");
+
+    public Command stopShootCommand() {
+
+        System.out.println("in stop shoot");
+
+        return Commands.runOnce (() -> {
+            fixedMotorSetpoint = RPM.of(0);
+            fixedMotor.stopMotor();
+        }, this);
+    }
+
+    public Command updateFeedForward() {
+
+        System.out.println("kv = " + Double.toString( currentFeedForwardkV)); 
+
+        return Commands.runOnce (() -> {
+            double ffKv = 0.0005;
+            currentFeedForwardkV += ffKv;
+            fixedMotorConfig.closedLoop.feedForward.kV(currentFeedForwardkV);
+            fixedMotor.configure(fixedMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+            
+        }, this);
+    }
     
-}
+    public Command minusUpdateFeedForward() {
+        return Commands.runOnce (() -> {
+            double minusffKv = -0.0005;
+            currentFeedForwardkV += minusffKv;
+            fixedMotorConfig.closedLoop.feedForward.kV(currentFeedForwardkV);
+            fixedMotor.configure(fixedMotorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        }, this);
+    }
+
+    }
