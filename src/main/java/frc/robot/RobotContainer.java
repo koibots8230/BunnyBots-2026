@@ -4,11 +4,21 @@
 
 package frc.robot;
 
+import java.io.IOException;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.conmmands.Vision;
 
 public class RobotContainer {
+  private Vision vision;
+  
   public RobotContainer() {
+    try {
+      vision = new Vision();
+    } catch (IOException ioe) {
+      System.err.println("Vision init failed :()");
+    }
     configureBindings();
   }
 
