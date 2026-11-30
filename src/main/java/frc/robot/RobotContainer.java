@@ -11,7 +11,9 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.ShooterConstants;
 import frc.robot.subsystems.Shooter;
 import static edu.wpi.first.units.Units.RPM;
+import edu.wpi.first.epilogue.Logged;
 
+@Logged
 public class RobotContainer {
   private final XboxController controller;
   private final Shooter shooter;  

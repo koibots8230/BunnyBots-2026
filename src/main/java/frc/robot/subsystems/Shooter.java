@@ -14,6 +14,7 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 
 import edu.wpi.first.epilogue.Logged;
+import edu.wpi.first.epilogue.NotLogged;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
@@ -24,9 +25,10 @@ import frc.robot.Constants.ShooterConstants;
 
 @Logged
 public class Shooter extends SubsystemBase {
-  private final SparkFlex motor;
-  private final SparkFlexConfig motorConfig;
-  private SparkClosedLoopController motorController;
+  @NotLogged private final SparkFlex motor;
+  @NotLogged private final SparkFlexConfig motorConfig;
+  @NotLogged private SparkClosedLoopController motorController;
+  
   private Voltage voltage;
   private AngularVelocity velocity;
   private Current current;
