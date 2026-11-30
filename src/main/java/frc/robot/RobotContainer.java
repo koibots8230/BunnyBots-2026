@@ -6,25 +6,43 @@ package frc.robot;
 
 import java.io.IOException;
 
+import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.Constants.ShooterConstants;
+import frc.robot.subsystems.Shooter;
+import static edu.wpi.first.units.Units.RPM;
 import frc.robot.conmmands.Vision;
 
 public class RobotContainer {
+  private final XboxController controller;
+  private final Shooter shooter;  
   private Vision vision;
   
   public RobotContainer() {
+    shooter = new Shooter();
+    controller = new XboxController(0);
+    
     try {
       vision = new Vision();
     } catch (IOException ioe) {
       System.err.println("Vision init failed :()");
     }
+    
     configureBindings();
   }
 
-  private void configureBindings() {}
+  private void configureBindings() {
+    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
+    shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
+    shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
+  }  
 
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }
+
 }
+
