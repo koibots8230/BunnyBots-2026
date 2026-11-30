@@ -63,10 +63,18 @@ public class RobotContainer {
       );
 
       controller.a().whileTrue(drivetrain.applyRequest(() -> brake));
-      controller.b().whileTrue(drivetrain.applyRequest(() ->
-          point.withModuleDirection(new Rotation2d(-controller.getLeftY(), -controller.getLeftX()))
-      ));
-
+      controller.b().and(() -> Math.hypot(
+                                controller.getLeftX(),
+                                controller.getLeftY()
+                            ) > 0.1)
+                    .whileTrue(drivetrain.applyRequest(() ->
+                        point.withModuleDirection(
+                            new Rotation2d(
+                                -controller.getLeftY(),
+                                -controller.getLeftX()
+                            )
+                        )
+                    ));
       // Run SysId routines when holding back/start and X/Y.
       // Note that each routine should be run exactly once in a single log.
       controller.back().and(controller.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
