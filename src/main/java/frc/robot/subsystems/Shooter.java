@@ -28,7 +28,7 @@ public class Shooter extends SubsystemBase {
   @NotLogged private final SparkFlex motor;
   @NotLogged private final SparkFlexConfig motorConfig;
   @NotLogged private SparkClosedLoopController motorController;
-  
+
   private Voltage voltage;
   private AngularVelocity velocity;
   private Current current;
@@ -65,7 +65,7 @@ public class Shooter extends SubsystemBase {
     velocity = setpoint;
   }
 
-  private void shoot(AngularVelocity velocity) {
+  private void setVelocity(AngularVelocity velocity) {
     motorController.setSetpoint(velocity.in(RPM), ControlType.kVelocity);
     setpoint = velocity;
   }
@@ -75,7 +75,7 @@ public class Shooter extends SubsystemBase {
   }
 
   public Command setVelocityCommand(AngularVelocity velocity) {
-    return Commands.runOnce(() -> shoot(velocity), this);
+    return Commands.runOnce(() -> setVelocity(velocity), this);
   }
 }
 
