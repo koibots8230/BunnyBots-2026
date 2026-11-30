@@ -9,16 +9,29 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.*;
+import frc.robot.commands.*;
 import static edu.wpi.first.units.Units.RPM;
+
+import org.photonvision.PhotonCamera;
 
 public class RobotContainer {
   private final XboxController controller;
-  private final Shooter shooter;  
+  private final Shooter shooter;
+
+  private final PhotonCamera camera1;
+  private final PhotonCamera camera2;
+  private final Vision vision;
+  private final Swerve swerve;
   
   public RobotContainer() {
     shooter = new Shooter();
     controller = new XboxController(0);
+    swerve = new Swerve();
+
+    camera1 = new PhotonCamera("photonvision1");
+    camera2 = new PhotonCamera("photonvision2");
+    vision = new Vision(camera1, camera2);
     configureBindings();
   }
 
@@ -27,6 +40,10 @@ public class RobotContainer {
     // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
     shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
     shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
+
+    Trigger alignToDepot = new Trigger(() -> controller.getRightBumperButton());
+    alignToDepot.whileTrue(VisionCommands.alignToDepot(vision, swerve));
+
   }  
 
   public Command getAutonomousCommand() {
