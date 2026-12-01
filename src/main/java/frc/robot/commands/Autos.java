@@ -7,7 +7,7 @@ import choreo.auto.AutoTrajectory;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-
+import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.commands.*;
 import frc.robot.subsystems.*;
 
@@ -17,7 +17,8 @@ public class Autos {
 
   Autos(
     Swerve swerve,
-    Shooter shooter
+    Shooter shooter,
+    Indexer indexer
   ) {
     autoFactory = new AutoFactory(
       swerve::getEstimatedPosition,
@@ -28,20 +29,20 @@ public class Autos {
     );
     
     chooser = new AutoChooser();
-    // chooser.addRoutine("sample auto", () -> sampleAuto(shooter, indexer));
+    chooser.addRoutine("P1_Taxi", () -> P1_Taxi(shooter, indexer));
   }
 
   public Command getCommandScheduler() {
     return chooser.selectedCommandScheduler();
   }
 
-  // private AutoRoutine sampleAuto(Shooter shooter, Indexer indexer) {
-  //   AutoRoutine routine = autoFactory.newRoutine("taxi");
-  //   AutoTrajectory move = routine.trajectory("sampleAuto");
+   private AutoRoutine sampleAuto(Shooter shooter, Indexer indexer) {
+     AutoRoutine routine = autoFactory.newRoutine("taxi_P1");
+     AutoTrajectory move = routine.trajectory("Taxi_P1");
 
-  //   routine.active().onTrue(Commands.sequence(move.resetOdometry(), move.cmd()));
+     routine.active().onTrue(Commands.sequence(move.resetOdometry(), move.cmd()));
 
-  //   return routine;
-  // }
+     return routine;
+   }
 
 }
