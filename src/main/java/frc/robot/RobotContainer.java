@@ -17,6 +17,7 @@ import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Shooter;
+import frc.robot.commands.Autos;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -40,10 +41,13 @@ public class RobotContainer {
   private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
   private final Shooter shooter;
+  private Autos autos;
+  
 
   public RobotContainer() {
     shooter = new Shooter();
     controller = new CommandXboxController(0);
+    autos = new Autos(drivetrain, shooter);
     
     try {
       vision = new Vision();
