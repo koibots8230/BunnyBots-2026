@@ -37,13 +37,13 @@ public class RobotContainer {
 
   private final Telemetry logger = new Telemetry(MaxSpeed);
 
-  private final CommandXboxController controller = new CommandXboxController(0);
+  private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-  private final Shooter shooter = new Shooter();
-  
+  private final Shooter shooter;
+
   public RobotContainer() {
     shooter = new Shooter();
-    controller = new XboxController(0);
+    controller = new CommandXboxController(0);
     
     try {
       vision = new Vision();
