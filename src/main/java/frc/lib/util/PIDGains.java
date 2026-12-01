@@ -1,22 +1,12 @@
 package frc.lib.util;
-
+//illegalargumentexception immediately stops the current method if an illegal value is passed
 public class PIDGains {
-  // These are public properties which allow them to be accessed directly without need for get/set
-  // methods.
-  // final means that they are immutable after object creation, attempting to change them will cause
-  // a compile error.
+
   public final double kp;
   public final double ki;
   public final double kd;
   public final double kf;
 
-  /**
-   * PIDGains constructor is protected so that it can only be constructed through the use of the
-   * Builder Details of PID control can be found in the WPI documentation
-   * https://docs.wpilib.org/en/stable/docs/software/advanced-controls/introduction/introduction-to-pid.html#introduction-to-pid
-   *
-   * @param builder
-   */
   protected PIDGains(Builder builder) {
     this.kp = builder.kp;
     this.ki = builder.ki;
@@ -36,12 +26,6 @@ public class PIDGains {
       return this;
     }
 
-    /**
-     * The integral gain.
-     *
-     * @param ki The integral gain. Must be greater than or equal to 0.0.
-     * @return this FeedforwardGains Builder
-     */
     public Builder ki(double ki) {
       if (ki < 0.0) throw new IllegalArgumentException();
       this.ki = ki;
