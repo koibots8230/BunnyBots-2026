@@ -41,6 +41,7 @@ public class RobotContainer {
   private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
   private final Shooter shooter;
+  private Vision vision;
   private Autos autos;
   
 
