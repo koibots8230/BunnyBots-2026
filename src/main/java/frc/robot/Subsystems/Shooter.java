@@ -16,7 +16,9 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Velocity;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.ShooterConstants;
@@ -63,7 +65,9 @@ public class Shooter extends SubsystemBase{
         ShooterVoltage = Volts.of(ShooterMotor.getAppliedOutput() * ShooterMotor.getBusVoltage());
         ShooterVelocity = RPM.of(ShooterMotor.getEncoder().getVelocity());
         ShooterCurrent = Amps.of(ShooterMotor.getOutputCurrent());
-
+        SmartDashboard.putNumber("Voltage", ShooterVoltage.in(Volts));
+        SmartDashboard.putNumber("Velocity", ShooterVelocity.in(RPM));
+        SmartDashboard.putNumber("Current", ShooterCurrent.in(Amps));
 
     }
     @Override
