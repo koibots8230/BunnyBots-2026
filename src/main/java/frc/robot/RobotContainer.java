@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import java.io.IOException;
+
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -20,6 +22,7 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import frc.robot.conmmands.Vision;
 
 public class RobotContainer {
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
@@ -39,6 +42,15 @@ public class RobotContainer {
   private final Shooter shooter = new Shooter();
   
   public RobotContainer() {
+    shooter = new Shooter();
+    controller = new XboxController(0);
+    
+    try {
+      vision = new Vision();
+    } catch (IOException ioe) {
+      System.err.println("Vision init failed :()");
+    }
+    
     configureBindings();
   }
 
