@@ -104,7 +104,8 @@ public class PhotonVisionSystem {
     private final StructArrayPublisher<Pose3d> tagPublisher = NetworkTableInstance.getDefault()
                 .getStructArrayTopic("AdvantageScope/CustomAprilTags", Pose3d.struct)
                 .publish();
-    
+    private final StructPublisher<Pose2d> visionPosePublisher = NetworkTableInstance.getDefault().getStructTopic("Vision/EstimatedPosition", Pose2d.struct).publish();
+
     public PhotonVisionSystem(Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
         try {
             TagLayout = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/BunnyBots_2026.json");
@@ -215,6 +216,8 @@ public class PhotonVisionSystem {
         /* And process every pose we got */
         for(LoggableRobotPose pose : allPoses) {
             poseConsumer.accept(pose);
+
+            visionPosePublisher.set(pose.estimatedPose.toPose2d());
         }
         hubTargetPublisher.accept(hubTarget);
         hubHeadingPublisher.accept(hubHeading);
