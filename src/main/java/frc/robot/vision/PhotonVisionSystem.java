@@ -73,7 +73,7 @@ public class PhotonVisionSystem {
         new Translation3d(Meters.of(-0.5), Meters.of(0), Meters.of(0.5)),
         /* Roll, Pitch, Yaw */
         /* A pitch of -40 degrees appears to see the apriltags  */
-        new Rotation3d(Degrees.of(0), Degrees.of(-40), Degrees.of(180)));
+        new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(0)));
     
     /* Use the current robot heading to keep track of where to target when aiming for the hub */
     Supplier<Pose2d> currentRobotPose;
