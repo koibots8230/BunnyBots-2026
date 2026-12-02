@@ -22,7 +22,6 @@ import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import frc.robot.conmmands.Vision;
 
 public class RobotContainer {
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
@@ -40,18 +39,10 @@ public class RobotContainer {
   private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
   private final Shooter shooter;
-  private Vision vision;
 
   public RobotContainer() {
     shooter = new Shooter();
     controller = new CommandXboxController(0);
-    
-    try {
-      vision = new Vision();
-    } catch (IOException ioe) {
-      System.err.println("Vision init failed :()");
-    }
-    
     configureBindings();
   }
 
