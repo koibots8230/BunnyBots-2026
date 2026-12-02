@@ -31,6 +31,7 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -100,10 +101,22 @@ public class PhotonVisionSystem {
     private final NetworkTable cameraTable = NetworkTableInstance.getDefault().getTable("CameraDetails");
     private final StructPublisher<Pose3d> hubTargetPublisher = cameraTable.getStructTopic("HubTarget", Pose3d.struct).publish();
     private final StructPublisher<Rotation2d> hubHeadingPublisher = cameraTable.getStructTopic("HubHeading", Rotation2d.struct).publish();
+    private final StructArrayPublisher<Pose3d> tagPublisher = NetworkTableInstance.getDefault()
+                .getStructArrayTopic("AdvantageScope/CustomAprilTags", Pose3d.struct)
+                .publish();
     
     public PhotonVisionSystem(Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
         try {
             TagLayout = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/BunnyBots_2026.json");
+
+            Pose3d[] tagPoses = TagLayout.getTags().stream()
+                .map(tag -> tag.pose)
+                .toArray(Pose3d[]::new);
+
+            tagPublisher.set(tagPoses);
+
+            System.out.println("Loaded field definition: " + TagLayout + " with " + tagPoses.length + " April tags");
+
         } catch (IOException ioe) {
             throw new Error("Can't load field definition");
         }
@@ -133,6 +146,8 @@ public class PhotonVisionSystem {
             visionSim.addCamera(cameraSim, robotToCamera);
 
             cameraSim.enableDrawWireframe(true);
+
+            System.out.println("Vision system configured for simulation");
         }
     }
 
