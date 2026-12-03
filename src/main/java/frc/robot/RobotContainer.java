@@ -17,7 +17,7 @@ import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Shooter;
-import frc.robot.commands.Autos;
+import frc.robot.Autos;
 
 import static edu.wpi.first.units.Units.*;
 
