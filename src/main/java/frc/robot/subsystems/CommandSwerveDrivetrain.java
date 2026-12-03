@@ -15,8 +15,10 @@ import choreo.Choreo.TrajectoryLogger;
 import choreo.auto.AutoFactory;
 import choreo.trajectory.SwerveSample;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -202,9 +204,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     public AutoFactory createAutoFactory(TrajectoryLogger<SwerveSample> trajLogger) {
         return new AutoFactory(
-            () -> getState().Pose, 
-            this::resetPose, 
-            this::followPath,  
+            () -> getState().Pose,
+            this::resetPose,
+            this::followPath,
+            true,
             this,
             trajLogger
         );
@@ -225,7 +228,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
       var pose = getState().Pose;
 
-      var targetSpeeds = sample.getChassisSpeeds();
+      ChassisSpeeds targetSpeeds = sample.getChassisSpeeds();
       targetSpeeds.vxMetersPerSecond += m_pathXController.calculate(
         pose.getX(), sample.x
       );

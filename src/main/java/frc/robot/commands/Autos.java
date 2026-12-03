@@ -16,11 +16,11 @@ public class Autos {
   private final AutoFactory autoFactory;
   private AutoChooser chooser;
 
-  Autos(
+  public Autos(
     CommandSwerveDrivetrain swerve,
     Shooter shooter
   ) {
-    autoFactory = swerve.createAut
+    autoFactory = swerve.createAutoFactory();
     
     chooser = new AutoChooser();
     chooser.addRoutine("sample auto", () -> sampleAuto(swerve));
