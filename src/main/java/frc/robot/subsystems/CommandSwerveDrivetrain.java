@@ -215,6 +215,29 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return run(() -> this.setControl(request.get()));
     }
 
+    public void followPath(SwerveSample sample) {
+      m_pathThetaController.enableContinuousInput(-Math.PI, Math.PI);
+
+      var pose = getState().Pose;
+
+      var targetSpeeds = sample.getChassisSpeeds();
+      targetSpeeds.vxMetersPerSecond += m_pathXController.calculate(
+        pose.getX(), sample.x
+      );
+      targetSpeeds.vyMetersPerSecond += m_pathYController.calculate(
+        pose.getY(), sample.y
+      );
+      targetSpeeds.omegaRadiansPerSecond += m_pathThetaController.calculate(
+        pose.getRotation().getRadians(), sample.heading
+      );
+
+      setControl(
+        m_pathApplyFieldSpeeds.withSpeeds(targetSpeeds)
+          .withWheelForceFeedforwardsX(sample.moduleForcesX())
+          .withWheelForceFeedforwardsY(sample.moduleForcesY())
+      );
+    }
+
     /**
      * Runs the SysId Quasistatic test in the given direction for the routine
      * specified by {@link #m_sysIdRoutineToApply}.
