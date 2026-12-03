@@ -7,6 +7,7 @@ import static edu.wpi.first.units.Units.Meters;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -29,6 +30,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.networktables.IntegerArrayPublisher;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
@@ -105,6 +107,9 @@ public class PhotonVisionSystem {
                 .getStructArrayTopic("AdvantageScope/CustomAprilTags", Pose3d.struct)
                 .publish();
     private final StructPublisher<Pose2d> visionPosePublisher = NetworkTableInstance.getDefault().getStructTopic("Vision/EstimatedPosition", Pose2d.struct).publish();
+    private final StructPublisher<Pose3d> cameraPosePublisher = NetworkTableInstance.getDefault().getStructTopic("Vision/Cameras/Camera", Pose3d.struct).publish();
+
+    private final IntegerArrayPublisher visibleTagIdsPublisher = NetworkTableInstance.getDefault().getIntegerArrayTopic("Vision/VisibleTagIds").publish();
 
     public PhotonVisionSystem(Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
         try {
@@ -170,6 +175,13 @@ public class PhotonVisionSystem {
             /* Process them */
             for (var result : allResults) {
                 var allTargets = result.getTargets();
+
+                long[] tagIds = allTargets.stream()
+                    .mapToLong(PhotonTrackedTarget::getFiducialId)
+                    .toArray();
+
+                visibleTagIdsPublisher.set(tagIds);
+
                 /* Pick the target with the lowest ambiguity */
                 PhotonTrackedTarget bestTarget = null;
                 for (PhotonTrackedTarget target : allTargets) {
@@ -219,6 +231,8 @@ public class PhotonVisionSystem {
 
             visionPosePublisher.set(pose.estimatedPose.toPose2d());
         }
+        cameraPosePublisher.set(new Pose3d(currentRobotPose.get()).plus(robotToCamera));
+
         hubTargetPublisher.accept(hubTarget);
         hubHeadingPublisher.accept(hubHeading);
     }
