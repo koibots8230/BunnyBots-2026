@@ -46,13 +46,7 @@ public class RobotContainer {
     shooter = new Shooter();
     controller = new CommandXboxController(0);
     autos = new Autos(drivetrain, shooter);
-    
-    try {
-      vision = new Vision();
-    } catch (IOException ioe) {
-      System.err.println("Vision init failed :()");
-    }
-    
+
     configureBindings();
   }
 
