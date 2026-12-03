@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.ShooterConstants;
+import static edu.wpi.first.units.Units.*;
 import frc.robot.commands.*;
 import frc.robot.subsystems.*;
 
@@ -19,23 +20,17 @@ public class Autos {
     CommandSwerveDrivetrain swerve,
     Shooter shooter
   ) {
-    autoFactory = new AutoFactory(
-      swerve::getEstimatedPosition,
-      swerve::setOdometry,
-      swerve::followTrajectory,
-      true,
-      swerve
-    );
+    autoFactory = swerve.createAut
     
     chooser = new AutoChooser();
-    chooser.addRoutine("sample auto", () -> sampleAuto(shooter, indexer));
+    chooser.addRoutine("sample auto", () -> sampleAuto(swerve));
   }
 
   public Command getCommandScheduler() {
     return chooser.selectedCommandScheduler();
   }
 
-  private AutoRoutine sampleAuto(CommandSwerveDrivetrain drivetrain) {
+  private AutoRoutine sampleAuto(CommandSwerveDrivetrain swerve) {
     AutoRoutine routine = autoFactory.newRoutine("taxi");
     AutoTrajectory move = routine.trajectory("sampleAuto");
 
@@ -44,7 +39,7 @@ public class Autos {
     return routine;
   }
 
-  public AutoRoutine P1Taxi(CommandSwerveDrivetrain drivetrain) {
+  public AutoRoutine P1Taxi(CommandSwerveDrivetrain swerve) {
     AutoRoutine routine = autoFactory.newRoutine("taxi");
     AutoTrajectory move = routine.trajectory("P1Taxi");
 
@@ -53,7 +48,7 @@ public class Autos {
     return routine;
   }
 
-  public AutoRoutine P2Taxi(CommandSwerveDrivetrain drivetrain) {
+  public AutoRoutine P2Taxi(CommandSwerveDrivetrain swerve) {
     AutoRoutine routine = autoFactory.newRoutine("taxi");
     AutoTrajectory move = routine.trajectory("P2Taxi");
 
@@ -62,7 +57,7 @@ public class Autos {
     return routine;
   }
 
-  public AutoRoutine P3Taxi(CommandSwerveDrivetrain drivetrain) {
+  public AutoRoutine P3Taxi(CommandSwerveDrivetrain swerve) {
     AutoRoutine routine = autoFactory.newRoutine("taxi");
     AutoTrajectory move = routine.trajectory("P3Taxi");
 
@@ -71,17 +66,20 @@ public class Autos {
     return routine;
   }
 
-  public AutoRoutine P3Oven(CommandSwerveDrivetrain drivetrain, Shooter shooter) {
+  public AutoRoutine P3Oven(CommandSwerveDrivetrain swerve, Shooter shooter) {
     AutoRoutine routine = autoFactory.newRoutine("taxi");
     AutoTrajectory move1 = routine.trajectory("P3Oven-1");
     AutoTrajectory move2 = routine.trajectory("P3Oven-2");
 
     routine.active().onTrue(Commands.sequence(
         move1.resetOdometry(), 
-        move1.cmd(), 
-        shooter.setVelocityCommand(ShooterConstants.FLYWHEEL_RPM), 
-        Commands.waitSeconds(AutoConstants.SHOOT_TIME),
-        shooter.setVelocityCommand(0),
+        move1.cmd()
+    ));
+
+    move1.done().onTrue(Commands.sequence(
+        shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)), 
+        Commands.waitSeconds(ShooterConstants.SHOOT_TIME),
+        shooter.setVelocityCommand(RPM.of(0)),
         move2.cmd()
     ));
 
