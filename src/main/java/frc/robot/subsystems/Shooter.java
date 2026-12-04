@@ -37,10 +37,10 @@ public class Shooter extends SubsystemBase {
     motor = new SparkFlex(ShooterConstants.MOTOR_ID, MotorType.kBrushless);
     
     motorConfig = new SparkFlexConfig();
-    motorConfig.closedLoop.p(ShooterConstants.KP);
-    motorConfig.closedLoop.feedForward.kV(ShooterConstants.KV);
+    motorConfig.closedLoop.p(ShooterConstants.FIXEDMOTOR_PID.kp);
+    motorConfig.closedLoop.feedForward.kV(ShooterConstants.FIXEDMOTOR_FEEDFORWARD.kv);
     motorConfig.idleMode(IdleMode.kCoast);
-    motorConfig.smartCurrentLimit((int) ShooterConstants.CURRENT_LIMIT_AMPS);
+    motorConfig.smartCurrentLimit((int) ShooterConstants.FIXEDMOTOR_CURRENT_LIMIT.in(Amps));
     motorConfig.inverted(true);
     motor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     
@@ -90,6 +90,15 @@ public class Shooter extends SubsystemBase {
   public Command setVelocityCommand(AngularVelocity velocity) {
     return Commands.runOnce(() -> shoot(velocity), this);
   }
+  public Command stopShootCommand() {
+
+        //System.out.println("in stop shoot");
+
+        return Commands.runOnce (() -> {
+            setpoint = RPM.of(0);
+            motor.stopMotor();
+        }, this);
+    }
 }
 
 

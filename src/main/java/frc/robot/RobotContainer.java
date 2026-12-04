@@ -4,19 +4,28 @@
 
 package frc.robot;
 
+import edu.wpi.first.wpilibj.XboxController;
 import java.io.IOException;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.subsystems.Shooter;
+import frc.robot.commands.ShooterCommands;
+
+import static edu.wpi.first.units.Units.RPM;  
+
+
+
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.shooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-import frc.robot.subsystems.Shooter;
+
 
 import static edu.wpi.first.units.Units.*;
 
@@ -42,8 +51,12 @@ public class RobotContainer {
 
   public RobotContainer() {
     shooter = new Shooter();
-    controller = new CommandXboxController(0);
+    controller = new CommandXboxController(0); // there is also a class called XboxController, but we dont know the difference
     configureBindings();
+
+
+
+
   }
 
   private void configureBindings() {
