@@ -65,7 +65,7 @@ public class Shooter extends SubsystemBase {
     velocity = setpoint;
   }
 
-  private void setVelocity(AngularVelocity velocity) {
+  private void start(AngularVelocity velocity) {
     motorController.setSetpoint(velocity.in(RPM), ControlType.kVelocity);
     setpoint = velocity;
   }
@@ -74,11 +74,12 @@ public class Shooter extends SubsystemBase {
     return Math.abs(velocity.in(RPM) -  setpoint.in(RPM)) < 20.0;
   }
 
-  public Command setVelocityCommand(AngularVelocity velocity) {
-    return Commands.runOnce(() -> setVelocity(velocity), this);
+  public Command setVelocityCommand(
+      AngularVelocity velocity) {
+    return Commands.runOnce(() -> start(velocity), this);
+  
   }
 }
-
 
 
 
