@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -112,20 +113,25 @@ public class PhotonVisionSystem {
     private final IntegerArrayPublisher visibleTagIdsPublisher = NetworkTableInstance.getDefault().getIntegerArrayTopic("Vision/VisibleTagIds").publish();
 
     public PhotonVisionSystem(Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
+        AprilTagFieldLayout field;
         try {
-            TagLayout = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/Bunnybots_2026.json");
+            field = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/Bunnybots_2026.json");
 
-            Pose3d[] tagPoses = TagLayout.getTags().stream()
-                .map(tag -> tag.pose)
-                .toArray(Pose3d[]::new);
-
-            tagPublisher.set(tagPoses);
-
-            System.out.println("Loaded field definition: " + TagLayout + " with " + tagPoses.length + " April tags");
-
+            System.out.println("Loaded field definition: " + field + " with " + field.getTags().size() + " April tags");
         } catch (IOException ioe) {
-            throw new Error("Can't load field definition");
+            System.err.println("[PhotonVisionSystem] Failed to load field definition; proceeding with empty field");
+            ioe.printStackTrace();
+
+            field = new AprilTagFieldLayout(Collections.emptyList(), 0, 0);
         }
+
+        Pose3d[] tagPoses = field.getTags().stream()
+            .map(tag -> tag.pose)
+            .toArray(Pose3d[]::new);
+
+        tagPublisher.set(tagPoses);
+
+        TagLayout = field;
 
         estimator= new PhotonPoseEstimator(TagLayout, robotToCamera);
         this.poseConsumer = poseConsumer;
