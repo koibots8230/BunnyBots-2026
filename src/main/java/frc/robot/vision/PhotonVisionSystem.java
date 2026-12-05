@@ -113,7 +113,7 @@ public class PhotonVisionSystem {
 
     public PhotonVisionSystem(Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
         try {
-            TagLayout = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/BunnyBots_2026.json");
+            TagLayout = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/Bunnybots_2026.json");
 
             Pose3d[] tagPoses = TagLayout.getTags().stream()
                 .map(tag -> tag.pose)
