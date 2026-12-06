@@ -7,13 +7,25 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.VisionConstants;
 import frc.robot.subsystems.Vision;
+import java.util.function.DoubleSupplier;
 import org.photonvision.targeting.PhotonTrackedTarget;
-import frc.robot.subsystems.Swerve;
+
+import com.ctre.phoenix6.swerve.SwerveRequest;
+
+import frc.robot.subsystems.CommandSwerveDrivetrain;
 
 public class VisionCommands {
-    public static Command alignToDepot(Vision vision, Swerve swerve) {
+
+    public static Command alignToDepot(
+        Vision vision,
+        CommandSwerveDrivetrain drivetrain,
+        DoubleSupplier xInput,
+        DoubleSupplier yInput) {
+            
         PIDController turnPID = new PIDController(VisionConstants.TURN_PID.kp, 0, 0);
         turnPID.setSetpoint(0);
+
+        SwerveRequest.RobotCentric driveRequest = new SwerveRequest.RobotCentric();
 
         return Commands.run(() -> {
             PhotonTrackedTarget depotTarget = vision.getBestTarget();
@@ -33,8 +45,14 @@ public class VisionCommands {
             SmartDashboard.putBoolean("Vision/Depot Visible", depotVisible);
             SmartDashboard.putNumber("Vision/Turn to Depot", turnToDepot);
 
-            swerve.drive(0, 0, turnToDepot, false);
-        }, swerve)
+            drivetrain.setControl(
+                driveRequest
+                    .withVelocityX(xInput.getAsDouble())
+                    .withVelocityY(yInput.getAsDouble())
+                    .withRotationalRate(turnToDepot)
+            );
+            
+        }, drivetrain)
         .finallyDo(() -> turnPID.close());
     }
 }
