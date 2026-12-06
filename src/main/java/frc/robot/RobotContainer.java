@@ -107,8 +107,14 @@ public class RobotContainer {
     shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
     shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
 
-    Trigger alignToDepot = new Trigger(() -> controller.getRightBumperButton());
-    alignToDepot.whileTrue(VisionCommands.alignToDepot(vision, swerve));
+    controller.rightBumper().whileTrue(
+      VisionCommands.alignToDepot(
+        vision,
+        drivetrain,
+        () -> controller.getLeftY() * MaxSpeed,
+        () -> controller.getLeftX() * MaxSpeed
+      )
+    );
 
   }  
 
