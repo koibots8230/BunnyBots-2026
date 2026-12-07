@@ -14,10 +14,10 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.epilogue.Logged;
+import edu.wpi.first.epilogue.NotLogged;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.ShooterConstants;
@@ -25,9 +25,9 @@ import frc.robot.Constants.ShooterConstants;
 @Logged
 public class Shooter extends SubsystemBase{
 
-    private SparkMax ShooterMotor;
-    private SparkMaxConfig ShooterMotorConfig;
-    private SparkClosedLoopController ShooterMotorController;
+    @NotLogged private SparkMax ShooterMotor;
+    @NotLogged private SparkMaxConfig ShooterMotorConfig;
+    @NotLogged private SparkClosedLoopController ShooterMotorController;
 
     private Voltage ShooterVoltage;
     private Current ShooterCurrent;
@@ -56,11 +56,6 @@ public class Shooter extends SubsystemBase{
         ShooterVoltage = Volts.of(ShooterMotor.getAppliedOutput() * ShooterMotor.getBusVoltage());
         ShooterVelocity = RPM.of(ShooterMotor.getEncoder().getVelocity());
         ShooterCurrent = Amps.of(ShooterMotor.getOutputCurrent());
-
-        SmartDashboard.putNumber("Voltage", ShooterVoltage.in(Volts));
-        SmartDashboard.putNumber("Velocity", ShooterVelocity.in(RPM));
-        SmartDashboard.putNumber("Current", ShooterCurrent.in(Amps));
-        SmartDashboard.putNumber("AppliedOutput", ShooterMotor.getAppliedOutput()); 
 
     }
     @Override
