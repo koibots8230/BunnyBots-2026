@@ -37,8 +37,8 @@ public class ShooterSim {
         flywheelSim = new FlywheelSim(
             LinearSystemId.createFlywheelSystem(
                 motorModel,
-                Constants.shooterConstants.FLYWHEEL_MOI,
-                Constants.shooterConstants.GEAR_RATIO
+                Constants.ShooterConstants.FLYWHEEL_MOI,
+                Constants.ShooterConstants.GEAR_RATIO
             ),
             motorModel
         );
@@ -49,13 +49,13 @@ public class ShooterSim {
         double batteryVoltage =
             RoboRioSim.getVInVoltage();
 
-        double dt = Constants.shooterConstants.SIMULATION_DT;
+        double dt = Constants.ShooterConstants.SIMULATION_DT;
 
         // Get voltage applied by the simulated Spark Flex
         double motorVoltage =
             motorSim.getAppliedOutput() * batteryVoltage;
         double motorVelocityRadPerSec = 
-            flywheelVelocityRadPerSec * Constants.shooterConstants.GEAR_RATIO;
+            flywheelVelocityRadPerSec * Constants.ShooterConstants.GEAR_RATIO;
 
         double motorCurrent = motorSim.getMotorCurrent();
 
@@ -71,15 +71,15 @@ public class ShooterSim {
 
         double motorTorque = motorModel.getTorque(motorCurrent); // calculates the torque of motor
 
-        double flywheelTorque = motorTorque * Constants.shooterConstants.GEAR_RATIO;
+        double flywheelTorque = motorTorque * Constants.ShooterConstants.GEAR_RATIO;
 
         double velocity = flywheelVelocityRadPerSec;
 
-        double bearingTorque = Constants.shooterConstants.FLYWHEEL_BEAR_FRICTION;
+        double bearingTorque = Constants.ShooterConstants.FLYWHEEL_BEAR_FRICTION;
 
-        double viscousTorque = Constants.shooterConstants.FLYWHEEL_VISCOUS_DRAG * velocity;
+        double viscousTorque = Constants.ShooterConstants.FLYWHEEL_VISCOUS_DRAG * velocity;
 
-        double aerodynamicTorque = Constants.shooterConstants.FLYWHEEL_AERO_DRAG * velocity * Math.abs(velocity);
+        double aerodynamicTorque = Constants.ShooterConstants.FLYWHEEL_AERO_DRAG * velocity * Math.abs(velocity);
 
         double resistanceTorque = 0.0;
 
@@ -92,7 +92,7 @@ public class ShooterSim {
 
         double netTorque = flywheelTorque - resistanceTorque;
 
-        double acceleration = netTorque / Constants.shooterConstants.FLYWHEEL_MOI;
+        double acceleration = netTorque / Constants.ShooterConstants.FLYWHEEL_MOI;
 
         flywheelVelocityRadPerSec += acceleration * dt;
 
@@ -103,7 +103,7 @@ public class ShooterSim {
         double motorRPM = 
             flywheelVelocityRadPerSec
             * 60 / (2.0 * Math.PI)
-            * Constants.shooterConstants.GEAR_RATIO;
+            * Constants.ShooterConstants.GEAR_RATIO;
 
 
 
@@ -113,7 +113,7 @@ public class ShooterSim {
 
         // Advance simulation by 20 milliseconds
         flywheelSim.update(
-            Constants.shooterConstants.SIMULATION_DT
+            Constants.ShooterConstants.SIMULATION_DT
         );
 
         // Update Spark Flex simulation and encoder

@@ -14,15 +14,10 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.Shooter;
 import frc.robot.commands.ShooterCommands;
-
-import static edu.wpi.first.units.Units.RPM;  
-
-
-
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.Constants.shooterConstants;
+import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
@@ -106,7 +101,7 @@ public class RobotContainer {
 
     Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
     // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
-    shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
+    shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.SHOOTER_RPM.in(RPM))));
     shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
   }  
 

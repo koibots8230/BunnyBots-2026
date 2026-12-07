@@ -9,7 +9,7 @@ import frc.robot.subsystems.Shooter;
 
 public class ShooterCommands{
     public static Command startShooter(Shooter shooter){
-        return shooter.setVelocityCommand(Constants.shooterConstants.SHOOTER_RPM);
+        return shooter.setVelocityCommand(Constants.ShooterConstants.SHOOTER_RPM);
     }
     public static Command stopShooter(Shooter shooter){
         return shooter.setVelocityCommand(RPM.of(0));
