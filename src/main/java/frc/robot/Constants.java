@@ -25,7 +25,8 @@ import frc.lib.util.FeedforwardGains;
 public class Constants extends SubsystemBase{
     public static class ShooterConstants { 
         public static final AngularAcceleration MOTOR_VELOCITY = RadiansPerSecondPerSecond.of(1.0 * Math.PI);//1.0 * Math.PI is a placeholder value, adjust as needed
-        public static final AngularVelocity SHOOTER_RPM = RPM.of(1000);
+        public static final AngularVelocity SHOOTER_RPM = RPM.of(3000);
+        public static final AngularVelocity REVERSE_SHOOTER_RPM = RPM.of(-3000);
         public static final int MOTOR_ID = 20;
         public static final Current FIXEDMOTOR_CURRENT_LIMIT = Amps.of(40);
         ///public static final PIDGains FIXEDMOTOR_PID = new PIDGains.Builder().kp(0.0001).build();

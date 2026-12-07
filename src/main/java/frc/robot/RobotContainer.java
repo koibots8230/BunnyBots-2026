@@ -11,9 +11,10 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.ShooterSim;
 import frc.robot.subsystems.Shooter;
 import frc.robot.commands.ShooterCommands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 
@@ -44,6 +45,8 @@ public class RobotContainer {
   private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
   private final Shooter shooter;
+  private final Trigger shootTrigger;
+  private final Trigger reverseShootTrigger;
 
   public RobotContainer() {
     shooter = new Shooter();
@@ -53,8 +56,24 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
+
       // Note that X is defined as forward according to WPILib convention,
       // and Y is defined as to the left according to WPILib convention.
+    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    //Trigger shootTrigger = new Trigger(() -> controller.getAButton());
+    shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
+    shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
+
+
+    
+    Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
+    //Trigger reverseShootTrigger = new Trigger(() -> controller.getBButton());
+    reverseShootTrigger.onTrue(ShooterCommands.reverseShooter(shooter));  
+    reverseShootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
+
+
+  
+
       drivetrain.setDefaultCommand(
           // Drivetrain will execute this command periodically
           drivetrain.applyRequest(() ->
@@ -97,20 +116,13 @@ public class RobotContainer {
       drivetrain.registerTelemetry(logger::telemeterize);
 
 
-    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
-    // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
-    shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.SHOOTER_RPM.in(RPM))));
-    shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
-    shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
-    shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
-
-  
+    
 
     //controller.a().onTrue(shooter.updateFeedForward());//Keyboard a
 
-    controller.y().onTrue(shooter.startShootCommand()); //Keyboard v
+    //controller.y().onTrue(shooter.startShooterCommand()); //Keyboard v
 
-    controller.x().onTrue(shooter.reverseShooterCommand(RPM.of(-3000))); //Keyboard = C
+    //controller.x().onTrue(shooter.reverseShooterCommand ()); //Keyboard = C
 
     controller.b().onTrue(shooter.stopShootCommand()); // Keyboard = B
   }  

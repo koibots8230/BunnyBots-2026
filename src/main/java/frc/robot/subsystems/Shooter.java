@@ -41,7 +41,7 @@ public class Shooter extends SubsystemBase {
   private ShooterSim shooterSim; 
 
   private final NetworkTable shooterTable = NetworkTableInstance.getDefault().getTable("Shooter");
-private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled");
+  private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled");
 
   public Shooter() {
     motor = new SparkFlex(ShooterConstants.MOTOR_ID, MotorType.kBrushless);
@@ -71,13 +71,19 @@ private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled"
     voltage = Volts.of(motor.getAppliedOutput() * motor.getBusVoltage());
     velocity = RPM.of(motor.getEncoder().getVelocity());
     current = Amps.of(motor.getOutputCurrent());
+
+
     SmartDashboard.putNumber("Shooter/VelocityRPM", velocity.in(RPM));
     SmartDashboard.putNumber("Shooter/SetpointRPM", setpoint.in(RPM));
+
+
     shooterTable.getEntry("TargetRPM").setDouble(setpoint.in(RPM));
     shooterTable.getEntry("ActualRPM").setDouble(velocity.in(RPM));
     shooterTable.getEntry("MotorCurrent").setDouble(current.in(Amps));
     shooterTable.getEntry("MotorVoltage").setDouble(voltage.in(Volts));
     shooterTable.getEntry("AtSpeed").setBoolean(atSpeed());
+
+
   }
 
   @Override
@@ -96,10 +102,16 @@ private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled"
     }
   }
 
-  private void shoot(AngularVelocity velocity) {
+  /*private void shoot(AngularVelocity velocity) {
     motorController.setSetpoint(velocity.in(RPM), ControlType.kVelocity);
     setpoint = velocity;
   }
+    /* */
+
+    private void shoot(AngularVelocity fixedMotorVelocity) {
+        motorController.setSetpoint(fixedMotorVelocity.in(RPM), ControlType.kVelocity);
+        setpoint = fixedMotorVelocity;
+    }
 
   public boolean atSpeed() {
     return velocity.in(RPM) > setpoint.in(RPM) - 20.0;
@@ -129,7 +141,7 @@ private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled"
             motor.stopMotor();
         }, this);
     }
-    public Command startShootCommand() {
+    public Command startShooterCommand() {
 
         //System.out.println("in stop shoot");
 
@@ -140,9 +152,12 @@ private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled"
 
     }
 
-    public Command reverseShooterCommand(AngularVelocity velocity) {
-        return Commands.runOnce(() -> shoot(velocity), this);
-    }
+    public Command reverseShooterCommand() {
+        return Commands.runOnce (() -> {
+            setpoint = RPM.of(-3000);
+            motor.stopMotor();
+        }, this);
+    }   
 
 
 

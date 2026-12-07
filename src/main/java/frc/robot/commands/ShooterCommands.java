@@ -16,6 +16,6 @@ public class ShooterCommands{
 
     }
     public static Command reverseShooter(Shooter shooter){
-        return shooter.setVelocityCommand(RPM.of(-Constants.ShooterConstants.SHOOTER_RPM.in(RPM)));
+        return Commands.sequence(shooter.setVelocityCommand(Constants.ShooterConstants.REVERSE_SHOOTER_RPM));
     }
 }
