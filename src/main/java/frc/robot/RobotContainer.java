@@ -16,6 +16,7 @@ import frc.robot.subsystems.Shooter;
 import frc.robot.commands.ShooterCommands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
+
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
@@ -48,9 +49,6 @@ public class RobotContainer {
     shooter = new Shooter();
     controller = new CommandXboxController(0); // there is also a class called XboxController, but we dont know the difference
     configureBindings();
-
-
-
 
   }
 
@@ -103,9 +101,22 @@ public class RobotContainer {
     // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
     shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.SHOOTER_RPM.in(RPM))));
     shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
+    shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
+    shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
+
+  
+
+    //controller.a().onTrue(shooter.updateFeedForward());//Keyboard a
+
+    controller.y().onTrue(shooter.startShootCommand()); //Keyboard v
+
+    controller.x().onTrue(shooter.reverseShooterCommand(RPM.of(-3000))); //Keyboard = C
+
+    controller.b().onTrue(shooter.stopShootCommand()); // Keyboard = B
   }  
 
-  public Command getAutonomousCommand() {
+
+    public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }
 

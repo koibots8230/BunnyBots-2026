@@ -129,6 +129,23 @@ private final NetworkTableEntry shooterEnabled = shooterTable.getEntry("Enabled"
             motor.stopMotor();
         }, this);
     }
+    public Command startShootCommand() {
+
+        //System.out.println("in stop shoot");
+
+        return Commands.runOnce (() -> {
+            setpoint = RPM.of(3000);
+            motor.stopMotor();
+        }, this);
+
+    }
+
+    public Command reverseShooterCommand(AngularVelocity velocity) {
+        return Commands.runOnce(() -> shoot(velocity), this);
+    }
+
+
+
 }
 
 
