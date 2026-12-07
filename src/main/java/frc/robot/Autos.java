@@ -7,7 +7,6 @@ import choreo.auto.AutoTrajectory;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import frc.robot.Constants.ShooterConstants;
 import static edu.wpi.first.units.Units.*;
 import frc.robot.subsystems.*;
@@ -30,7 +29,6 @@ public class Autos {
     chooser.addRoutine("P3 Oven", () -> P3Oven(swerve, shooter));
 
     SmartDashboard.putData("Auto", chooser);
-    RobotModeTriggers.autonomous().onTrue(chooser.selectedCommandScheduler());
   }
 
   public Command getCommandScheduler() {
