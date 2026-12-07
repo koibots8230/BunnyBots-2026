@@ -4,17 +4,17 @@
 
 package frc.robot;
 
+import org.opencv.video.TrackerGOTURN_Params;
+
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Subsystems.Shooter;
 import frc.robot.commands.ShooterCommands;
 public class RobotContainer {
   Shooter shooter;
   XboxController controller;
-  private final CommandXboxController driverController = new CommandXboxController(0);
   public RobotContainer() {
     shooter = new Shooter();
     controller = new XboxController(0);
@@ -23,9 +23,14 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    //Trigger shootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
+    Trigger shootTrigger = new Trigger(() -> controller.getAButton());
     shootTrigger.onTrue(ShooterCommands.shoot(shooter));
     shootTrigger.onFalse(ShooterCommands.stop(shooter));
+    
+    Trigger reverseShootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    reverseShootTrigger.onTrue(ShooterCommands.reverse(shooter));
+    reverseShootTrigger.onFalse(ShooterCommands.stop(shooter));
   }
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");

@@ -13,6 +13,8 @@ public class Constants {
     public class ShooterConstants {
         public static final AngularVelocity SHOOTER_SPEED = RPM.of(1000);
 
+        public static final AngularVelocity SHOOTER_REVERSE_SPEED = RPM.of(-1000);
+
         public static final Current CURRENT_LIMIT = Amps.of(80);
 
         public static final FeedForwardGains SHOOTER_FEEDFORWARD = new FeedForwardGains.Builder().kv(0.0019).build();

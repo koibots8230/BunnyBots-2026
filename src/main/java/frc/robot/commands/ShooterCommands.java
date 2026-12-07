@@ -13,6 +13,11 @@ public class ShooterCommands {
             shooter.setSpeedCommand(ShooterConstants.SHOOTER_SPEED)
         );
     }
+    public static Command reverse(Shooter shooter) {
+        return Commands.sequence(
+            shooter.setSpeedCommand( (ShooterConstants.SHOOTER_REVERSE_SPEED))
+        );
+    }
     public static Command stop(Shooter shooter) {
         return Commands.sequence(
             shooter.setSpeedCommand(Units.RPM.of(0))
