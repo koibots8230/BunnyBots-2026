@@ -22,7 +22,7 @@ public class Autos {
     autoFactory = swerve.createAutoFactory();
     
     chooser = new AutoChooser();
-    chooser.addRoutine("sample auto", () -> sampleAuto(swerve));
+    chooser.addRoutine("custom auto", () -> customAuto(swerve));
     chooser.addRoutine("P1 Taxi", () -> P1Taxi(swerve));
     chooser.addRoutine("P2 Taxi", () -> P2Taxi(swerve));
     chooser.addRoutine("P3 Taxi", () -> P3Taxi(swerve));
@@ -35,9 +35,9 @@ public class Autos {
     return chooser.selectedCommandScheduler();
   }
 
-  private AutoRoutine sampleAuto(CommandSwerveDrivetrain swerve) {
+  private AutoRoutine customAuto(CommandSwerveDrivetrain swerve) {
     AutoRoutine routine = autoFactory.newRoutine("taxi");
-    AutoTrajectory move = routine.trajectory("sampleAuto");
+    AutoTrajectory move = routine.trajectory("customAuto");
 
     routine.active().onTrue(Commands.sequence(move.resetOdometry(), move.cmd()));
 
