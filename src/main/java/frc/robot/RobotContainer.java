@@ -95,6 +95,10 @@ public class RobotContainer {
     // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
     shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
     shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
+
+    Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
+    reverseShootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(-ShooterConstants.FLYWHEEL_RPM)));
+    reverseShootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
   }  
 
   public Command getAutonomousCommand() {
