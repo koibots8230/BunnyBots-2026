@@ -16,10 +16,10 @@ public class Constants {
 
         public static final Current CURRENT_LIMIT = Amps.of(80);
 
-        public static final FeedForwardGains SHOOTER_FEEDFORWARD = new FeedForwardGains.Builder().kv(0.0019).build();
+        public static final FeedForwardGains SHOOTER_FEEDFORWARD = new FeedForwardGains.Builder().kv(0.5).build();
         
         public static final int MOTOR_ID = 20;
 
-        public static final PIDGains FLYWHEEL_PID = new PIDGains.Builder().kp(0.00055).build();
+        public static final PIDGains SHOOTER_PID = new PIDGains.Builder().kp(0.5).build();
     }
 }

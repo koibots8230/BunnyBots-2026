@@ -18,7 +18,6 @@ import edu.wpi.first.epilogue.NotLogged;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.ShooterConstants;
@@ -39,7 +38,7 @@ public class Shooter extends SubsystemBase{
         ShooterMotor = new SparkMax(ShooterConstants.MOTOR_ID, MotorType.kBrushless);
 
         ShooterMotorConfig = new SparkMaxConfig();
-        ShooterMotorConfig.closedLoop.p(ShooterConstants.FLYWHEEL_PID.kp);
+        ShooterMotorConfig.closedLoop.p(ShooterConstants.SHOOTER_PID.kp);
         ShooterMotorConfig.closedLoop.feedForward.kV(ShooterConstants.SHOOTER_FEEDFORWARD.kv);
         ShooterMotorConfig.smartCurrentLimit((int)ShooterConstants.CURRENT_LIMIT.in(Amps));
         
@@ -62,14 +61,21 @@ public class Shooter extends SubsystemBase{
     @Override
     public void simulationPeriodic() {
         ShooterVelocity = ShooterDesiredVelocity;
+        System.out.println("Desired:" + ShooterDesiredVelocity);
+        System.out.println("Real: " + ShooterVelocity);
     }
     public boolean atTargetSpeed() {
         return Math.abs(ShooterVelocity.in(RPM)) > ShooterDesiredVelocity.in(RPM) - 10.0;
     }
+    public void setSpeed(AngularVelocity velocity){
+            ShooterMotorController.setSetpoint(velocity.in(RPM), ControlType.kVelocity);
+            ShooterDesiredVelocity = velocity; 
+            
+    }
+
     public Command setSpeedCommand(AngularVelocity TargetVelocity) {
         return Commands.runOnce (() -> {
-            ShooterMotorController.setSetpoint(TargetVelocity.in(RPM), ControlType.kVelocity);
-            ShooterDesiredVelocity = TargetVelocity;
+            setSpeed(TargetVelocity);
         },this);
     }
 

@@ -26,18 +26,15 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    //the commented out left and right trigger axis lines of code will be used in the actual robot the a() and b() are for simulating on keyboard
-
-
+  
     //Trigger shootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
-    Trigger shootTrigger = new Trigger(() -> controller.a());
+    Trigger shootTrigger = controller.a();
     shootTrigger.onTrue(ShooterCommands.shoot(shooter));
     shootTrigger.onFalse(ShooterCommands.stop(shooter));
     //Trigger reverseShootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
-    Trigger shootTrigger = new Trigger(() -> controller.b());
+    Trigger reverseShootTrigger = controller.b();
     reverseShootTrigger.onTrue(ShooterCommands.reverse(shooter));
     reverseShootTrigger.onFalse(ShooterCommands.stop(shooter));
-    controller.a().onTrue(ShooterCommands.shoot)
   }
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
