@@ -47,10 +47,10 @@ public class Shooter extends SubsystemBase {
     motor = new SparkFlex(ShooterConstants.MOTOR_ID, MotorType.kBrushless);
     
     motorConfig = new SparkFlexConfig();
-    motorConfig.closedLoop.p(ShooterConstants.FIXEDMOTOR_PID.kp);
-    motorConfig.closedLoop.feedForward.kV(ShooterConstants.FIXEDMOTOR_FEEDFORWARD.kv);
+    motorConfig.closedLoop.p(ShooterConstants.FLYWHEEL_PID.kp);
+    motorConfig.closedLoop.feedForward.kV(ShooterConstants.FLYWHEEL_FEEDFORWARD.kv);
     motorConfig.idleMode(IdleMode.kCoast);
-    motorConfig.smartCurrentLimit((int) ShooterConstants.FIXEDMOTOR_CURRENT_LIMIT.in(Amps));
+    motorConfig.smartCurrentLimit((int) ShooterConstants.CURRENT_LIMIT_AMPS);
     motorConfig.inverted(true);
     motor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     
@@ -118,13 +118,13 @@ public class Shooter extends SubsystemBase {
   }
 
   public void setupLiveTuning() {
-    SmartDashboard.putNumber("KP", ShooterConstants.FIXEDMOTOR_PID.kp);
-    SmartDashboard.putNumber("KV", ShooterConstants.FIXEDMOTOR_FEEDFORWARD.kv);
+    SmartDashboard.putNumber("KP", ShooterConstants.FLYWHEEL_PID.kp);
+    SmartDashboard.putNumber("kv", ShooterConstants.KV);
   }
 
   public void updateLiveTuning() {
-    motorConfig.closedLoop.p(SmartDashboard.getNumber("Shooter/KP", ShooterConstants.FIXEDMOTOR_PID.kp));
-    motorConfig.closedLoop.feedForward.kV(SmartDashboard.getNumber("Shooter/KV", ShooterConstants.FIXEDMOTOR_FEEDFORWARD.kv));
+    motorConfig.closedLoop.p(SmartDashboard.getNumber("Shooter/KP", ShooterConstants.FLYWHEEL_PID.kp));
+    motorConfig.closedLoop.feedForward.kV(SmartDashboard.getNumber("Shooter/KV", ShooterConstants.KV));
     motor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     motorController = motor.getClosedLoopController();
   }
