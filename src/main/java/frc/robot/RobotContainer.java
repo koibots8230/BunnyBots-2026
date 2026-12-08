@@ -4,15 +4,12 @@
 
 package frc.robot;
 
-import edu.wpi.first.wpilibj.XboxController;
-import java.io.IOException;
 
 import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.ShooterSim;
 import frc.robot.subsystems.Shooter;
 import frc.robot.commands.ShooterCommands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -20,7 +17,6 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
@@ -123,7 +119,7 @@ public class RobotContainer {
 
     //controller.x().onTrue(shooter.reverseShooterCommand ()); //Keyboard = C
 
-    controller.b().onTrue(shooter.stopShootCommand()); // Keyboard = B
+    controller.x().onTrue(shooter.stopShootCommand()); // Keyboard = B
   }  
 
 

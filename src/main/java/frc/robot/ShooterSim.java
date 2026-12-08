@@ -54,8 +54,6 @@ public class ShooterSim {
         // Get voltage applied by the simulated Spark Flex
         double motorVoltage =
             motorSim.getAppliedOutput() * batteryVoltage;
-        double motorVelocityRadPerSec = 
-            flywheelVelocityRadPerSec * Constants.ShooterConstants.GEAR_RATIO;
 
         double motorCurrent = motorSim.getMotorCurrent();
 
@@ -156,5 +154,9 @@ public class ShooterSim {
 
     public double getMotorCurrent() {
         return motorSim.getMotorCurrent();
+    }
+
+    public double getReverseFlywheelRPM() {
+        return (flywheelVelocityRadPerSec * 60 / (2.0 * Math.PI)* -1);
     }
 }
