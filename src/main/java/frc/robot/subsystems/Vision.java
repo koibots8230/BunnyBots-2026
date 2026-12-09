@@ -7,9 +7,9 @@ public class Vision {
     private final PhotonCamera camera1;
     private final PhotonCamera camera2;
 
-    public Vision(PhotonCamera cam1, PhotonCamera cam2) {
-        camera1 = cam1;
-        camera2 = cam2;
+    public Vision() {
+        camera1 = new PhotonCamera("camera1");
+        camera2 = new PhotonCamera("camera2");
     }
 
     public PhotonTrackedTarget getBestTarget() {

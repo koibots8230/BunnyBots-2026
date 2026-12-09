@@ -43,17 +43,13 @@ public class RobotContainer {
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
   private final Shooter shooter;
 
-  private final PhotonCamera camera1;
-  private final PhotonCamera camera2;
   private final Vision vision;
 
   public RobotContainer() {
     shooter = new Shooter();
     controller = new CommandXboxController(0);
 
-    camera1 = new PhotonCamera("photonvision1");
-    camera2 = new PhotonCamera("photonvision2");
-    vision = new Vision(camera1, camera2);
+    vision = new Vision();
     configureBindings();
   }
 
