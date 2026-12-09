@@ -37,9 +37,7 @@ public class VisionCommands {
                 turnToDepot = turnPID.calculate(depotTarget.getYaw());
                 turnToDepot =
                     MathUtil.clamp(
-                        turnToDepot,
-                        -VisionConstants.MAX_TURN_SPEED,
-                        VisionConstants.MAX_TURN_SPEED);
+                        turnToDepot, -VisionConstants.MAX_TURN_SPEED, VisionConstants.MAX_TURN_SPEED);
             }
 
             SmartDashboard.putBoolean("Vision/Depot Visible", depotVisible);
