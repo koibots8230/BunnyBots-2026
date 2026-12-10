@@ -67,9 +67,6 @@ public class RobotContainer {
     reverseShootTrigger.onTrue(ShooterCommands.reverseShooter(shooter));  
     reverseShootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
 
-
-  
-
       drivetrain.setDefaultCommand(
           // Drivetrain will execute this command periodically
           drivetrain.applyRequest(() ->
@@ -111,9 +108,6 @@ public class RobotContainer {
 
       drivetrain.registerTelemetry(logger::telemeterize);
 
-
-    
-
     //controller.a().onTrue(shooter.updateFeedForward());//Keyboard a
 
     //controller.y().onTrue(shooter.startShooterCommand()); //Keyboard v
@@ -123,9 +117,7 @@ public class RobotContainer {
     controller.x().onTrue(shooter.stopShootCommand()); // Keyboard = B
   }  
 
-
   public Command getAutonomousCommand() {
     return autos.getCommandScheduler();
   }
 }
-
