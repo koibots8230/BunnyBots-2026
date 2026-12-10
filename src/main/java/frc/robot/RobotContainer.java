@@ -54,15 +54,15 @@ public class RobotContainer {
 
       // Note that X is defined as forward according to WPILib convention,
       // and Y is defined as to the left according to WPILib convention.
-    //Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
-    Trigger shootTrigger = controller.a();
+    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    // Trigger shootTrigger = controller.a();
     shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
     shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
 
 
     
-    //Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
-    Trigger reverseShootTrigger = controller.b();
+    Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
+    // Trigger reverseShootTrigger = controller.b();
     reverseShootTrigger.onTrue(ShooterCommands.reverseShooter(shooter));  
     reverseShootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
 

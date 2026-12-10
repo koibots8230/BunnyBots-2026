@@ -46,8 +46,8 @@ public class Shooter extends SubsystemBase {
     motor = new SparkFlex(ShooterConstants.MOTOR_ID, MotorType.kBrushless);
     
     motorConfig = new SparkFlexConfig();
-    motorConfig.closedLoop.p(ShooterConstants.FLYWHEEL_PID.kp);
-    motorConfig.closedLoop.feedForward.kV(ShooterConstants.FLYWHEEL_FEEDFORWARD.kv);
+    motorConfig.closedLoop.p(ShooterConstants.KP);
+    motorConfig.closedLoop.feedForward.kV(ShooterConstants.KV);
     motorConfig.idleMode(IdleMode.kCoast);
     motorConfig.smartCurrentLimit((int) ShooterConstants.CURRENT_LIMIT_AMPS);
     motorConfig.inverted(true);
