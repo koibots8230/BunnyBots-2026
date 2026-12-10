@@ -16,12 +16,15 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.*;
+import frc.robot.commands.*;
 
 import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+
+import org.photonvision.PhotonCamera;
 
 public class RobotContainer {
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
@@ -40,9 +43,13 @@ public class RobotContainer {
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
   private final Shooter shooter;
 
+  private final Vision vision;
+
   public RobotContainer() {
     shooter = new Shooter();
     controller = new CommandXboxController(0);
+
+    vision = new Vision();
     configureBindings();
   }
 
@@ -95,6 +102,17 @@ public class RobotContainer {
     // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
     shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
     shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
+
+    controller.rightBumper().whileTrue(
+      VisionCommands.alignToDepot(
+        vision,
+        drivetrain,
+        () -> -controller.getLeftY() * MaxSpeed,
+        () -> -controller.getLeftX() * MaxSpeed,
+        () -> -controller.getRightX() * MaxAngularRate
+      )
+    );
+
   }  
 
   public Command getAutonomousCommand() {
