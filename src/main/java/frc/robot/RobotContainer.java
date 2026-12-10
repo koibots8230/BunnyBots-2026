@@ -54,15 +54,15 @@ public class RobotContainer {
 
       // Note that X is defined as forward according to WPILib convention,
       // and Y is defined as to the left according to WPILib convention.
-    //Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
-    Trigger shootTrigger = controller.a();
+    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    // Trigger shootTrigger = controller.a();
     shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
     shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
 
 
     
-    //Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
-    Trigger reverseShootTrigger = controller.b();
+    Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
+    // Trigger reverseShootTrigger = controller.b();
     reverseShootTrigger.onTrue(ShooterCommands.reverseShooter(shooter));  
     reverseShootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
 
@@ -72,9 +72,9 @@ public class RobotContainer {
       drivetrain.setDefaultCommand(
           // Drivetrain will execute this command periodically
           drivetrain.applyRequest(() ->
-              drive.withVelocityX(-controller.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                  .withVelocityY(-controller.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                  .withRotationalRate(-controller.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
+              drive.withVelocityX(drivetrain.scaleAxis(-controller.getLeftY()) * MaxSpeed) // Drive forward with negative Y (forward)
+                  .withVelocityY(drivetrain.scaleAxis(-controller.getLeftX()) * MaxSpeed) // Drive left with negative X (left)
+                  .withRotationalRate(drivetrain.scaleAxis(-controller.getRightX()) * MaxAngularRate) // Drive counterclockwise with negative X (left)
           )
       );
 
