@@ -16,4 +16,8 @@ public final class Constants {
 
     public static final int MOTOR_ID = 20;
   }
+
+  public static final class drivetrainPointConstants {
+    public static final PIDGains POINT_PID = new PIDGains.Builder().kp(0.006).ki(0).kd(0.002).build();
+  }
 }

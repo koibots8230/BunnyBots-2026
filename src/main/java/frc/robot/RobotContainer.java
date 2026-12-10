@@ -7,6 +7,8 @@ package frc.robot;
 import java.io.IOException;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.units.measure.Velocity;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -34,6 +36,14 @@ public class RobotContainer {
   private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
   private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
 
+  private final SwerveRequest.FieldCentricFacingAngle driveFacingAngle = new SwerveRequest.FieldCentricFacingAngle()
+            .withDeadband(MaxSpeed * 0.1)
+            .withRotationalDeadband(0)
+            .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+
+  public boolean isPointAndTurn = true;
+  private Rotation2d targetHeading = Rotation2d.kZero;
+
   private final Telemetry logger = new Telemetry(MaxSpeed);
 
   private final CommandXboxController controller;
@@ -43,20 +53,50 @@ public class RobotContainer {
   public RobotContainer() {
     shooter = new Shooter();
     controller = new CommandXboxController(0);
+
+    driveFacingAngle.HeadingController.setPID(
+      Constants.drivetrainPointConstants.POINT_PID.kp, 
+      Constants.drivetrainPointConstants.POINT_PID.ki, 
+      Constants.drivetrainPointConstants.POINT_PID.kd);
+    driveFacingAngle.HeadingController.enableContinuousInput(-Math.PI, Math.PI);
+    
+    SmartDashboard.putBoolean("Point and Turn", isPointAndTurn);
+
     configureBindings();
+  }
+
+  private SwerveRequest determineSweveDriveConfig() {
+    double velocityX = -controller.getLeftY() * MaxSpeed;
+    double velocityY = -controller.getLeftX() * MaxSpeed;
+
+    if (isPointAndTurn) {    
+      double rightX = -controller.getRightX();
+      double rightY = -controller.getRightY();
+
+      // Only update the target angle when the stick is pushed past 50%
+      if (Math.hypot(rightX, rightY) > 0.5) {
+        targetHeading = new Rotation2d(rightY, rightX);
+      }
+
+      return driveFacingAngle
+        .withVelocityX(velocityX)
+        .withVelocityY(velocityY)
+        .withTargetDirection(targetHeading);
+    } else {
+      return drive
+        .withVelocityX(velocityX)
+        .withVelocityY(velocityY)
+        .withRotationalRate(-controller.getRightX() * MaxAngularRate);
+    }
   }
 
   private void configureBindings() {
       // Note that X is defined as forward according to WPILib convention,
       // and Y is defined as to the left according to WPILib convention.
       drivetrain.setDefaultCommand(
-          // Drivetrain will execute this command periodically
-          drivetrain.applyRequest(() ->
-              drive.withVelocityX(-controller.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                  .withVelocityY(-controller.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                  .withRotationalRate(-controller.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
-          )
+          drivetrain.applyRequest(this::determineSweveDriveConfig)   
       );
+      
 
       // Idle while the robot is disabled. This ensures the configured
       // neutral mode is applied to the drive motors while disabled.
