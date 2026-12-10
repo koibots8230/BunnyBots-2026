@@ -4,25 +4,29 @@
 
 package frc.robot;
 
-import java.io.IOException;
 
+import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import frc.robot.subsystems.Shooter;
+import frc.robot.commands.ShooterCommands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+
+
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-import frc.robot.subsystems.Shooter;
+
 
 import static edu.wpi.first.units.Units.*;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+@Logged
 public class RobotContainer {
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
   private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
@@ -42,13 +46,29 @@ public class RobotContainer {
 
   public RobotContainer() {
     shooter = new Shooter();
-    controller = new CommandXboxController(0);
+    controller = new CommandXboxController(0); // there is also a class called XboxController, but we dont know the difference
     configureBindings();
   }
 
   private void configureBindings() {
+
       // Note that X is defined as forward according to WPILib convention,
       // and Y is defined as to the left according to WPILib convention.
+    //Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    Trigger shootTrigger = controller.a();
+    shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
+    shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
+
+
+    
+    //Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
+    Trigger reverseShootTrigger = controller.b();
+    reverseShootTrigger.onTrue(ShooterCommands.reverseShooter(shooter));  
+    reverseShootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
+
+
+  
+
       drivetrain.setDefaultCommand(
           // Drivetrain will execute this command periodically
           drivetrain.applyRequest(() ->
@@ -91,13 +111,19 @@ public class RobotContainer {
       drivetrain.registerTelemetry(logger::telemeterize);
 
 
-    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
-    // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
-    shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
-    shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
+    
+
+    //controller.a().onTrue(shooter.updateFeedForward());//Keyboard a
+
+    //controller.y().onTrue(shooter.startShooterCommand()); //Keyboard v
+
+    //controller.x().onTrue(shooter.reverseShooterCommand ()); //Keyboard = C
+
+    controller.x().onTrue(shooter.stopShootCommand()); // Keyboard = B
   }  
 
-  public Command getAutonomousCommand() {
+
+    public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }
 
