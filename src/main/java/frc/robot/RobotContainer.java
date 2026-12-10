@@ -108,7 +108,8 @@ public class RobotContainer {
         vision,
         drivetrain,
         () -> controller.getLeftY() * MaxSpeed,
-        () -> controller.getLeftX() * MaxSpeed
+        () -> controller.getLeftX() * MaxSpeed,
+        () -> controller.getRightX() * MaxAngularRate
       )
     );
 

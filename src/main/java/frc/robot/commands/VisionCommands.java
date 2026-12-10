@@ -20,7 +20,8 @@ public class VisionCommands {
         Vision vision,
         CommandSwerveDrivetrain drivetrain,
         DoubleSupplier xInput,
-        DoubleSupplier yInput) {
+        DoubleSupplier yInput,
+        DoubleSupplier rotInput) {
             
         PIDController turnPID = new PIDController(VisionConstants.TURN_PID.kp, 0, 0);
         turnPID.setSetpoint(0);
@@ -38,6 +39,8 @@ public class VisionCommands {
                 turnToDepot =
                     MathUtil.clamp(
                         turnToDepot, -VisionConstants.MAX_TURN_SPEED, VisionConstants.MAX_TURN_SPEED);
+            } else {
+                turnToDepot = rotInput.getAsDouble();
             }
 
             SmartDashboard.putBoolean("Vision/Depot Visible", depotVisible);
@@ -49,7 +52,7 @@ public class VisionCommands {
                     .withVelocityY(yInput.getAsDouble())
                     .withRotationalRate(turnToDepot)
             );
-            
+
         }, drivetrain)
         .finallyDo(() -> turnPID.close());
     }
