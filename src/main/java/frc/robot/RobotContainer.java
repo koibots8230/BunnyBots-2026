@@ -107,9 +107,9 @@ public class RobotContainer {
       VisionCommands.alignToDepot(
         vision,
         drivetrain,
-        () -> controller.getLeftY() * MaxSpeed,
-        () -> controller.getLeftX() * MaxSpeed,
-        () -> controller.getRightX() * MaxAngularRate
+        () -> -controller.getLeftY() * MaxSpeed,
+        () -> -controller.getLeftX() * MaxSpeed,
+        () -> -controller.getRightX() * MaxAngularRate
       )
     );
 
