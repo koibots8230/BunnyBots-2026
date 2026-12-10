@@ -32,10 +32,14 @@ public class Autos {
   }
 
   public Command getCommandScheduler() {
+    System.out.println("getCommandScheduler");
+    System.exit(0);
     return chooser.selectedCommandScheduler();
   }
 
   private AutoRoutine customAuto(CommandSwerveDrivetrain swerve) {
+    System.out.println("customAuto");
+    System.exit(0);
     AutoRoutine routine = autoFactory.newRoutine("taxi");
     AutoTrajectory move = routine.trajectory("customAuto");
 
