@@ -1,6 +1,7 @@
 package frc.robot.vision;
 
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 
 import java.io.IOException;
@@ -38,12 +39,27 @@ public class PhotonVisionSystem {
     final AprilTagFieldLayout TagLayout;
 
     PhotonCamera targetCamera = new PhotonCamera("camera");
+
+    /**
+     * Model the camera on the right-hand side of the robot looking out from
+     * underneath the intake.
+     *
+     * This is the "right hand camera" just like your "right arm" is on your
+     * right, but people facing you look left to see that arm.
+     */
     Transform3d robotToCamera = new Transform3d(
         /* X, Y, Z */
-        new Translation3d(Meters.of(-0.5), Meters.of(0), Meters.of(0.5)),
+        new Translation3d(Inches.of(10.610),  // Forward (+) of center
+                          Inches.of(-5.747), // Right (-) of center
+                          Inches.of(8.224)), // Up (+) from floor
         /* Roll, Pitch, Yaw */
-        /* A pitch of -40 degrees appears to see the apriltags  */
-        new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(0)));
+        
+        new Rotation3d(Degrees.of(0), // No roll on a camera
+                       // Pitch is 20º upwards, which means -20º in the right-handed around-Y coordinate system
+                       Degrees.of(-20),
+                       // Camera is slightly cross-eyed, which means right-hand camera is facing +10º around-Z coordinate system
+                       Degrees.of(10))
+                       );
     
     /* Use the current robot heading to keep track of where to target when aiming for the hub */
     Supplier<Pose2d> currentRobotPose;
