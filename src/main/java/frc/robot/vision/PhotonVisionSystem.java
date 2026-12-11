@@ -38,7 +38,7 @@ import frc.robot.Robot;
 public class PhotonVisionSystem {
     final AprilTagFieldLayout TagLayout;
 
-    PhotonCamera targetCamera = new PhotonCamera("camera");
+    PhotonCamera targetCamera = new PhotonCamera("RightCamera");
 
     /**
      * Model the camera on the right-hand side of the robot looking out from
@@ -146,7 +146,15 @@ public class PhotonVisionSystem {
             /* Process them */
             for (var result : allResults) {
                 var allTargets = result.getTargets();
-
+/*
+                System.out.println("PhotoVision: Received " + allTargets.size() + " targets");
+                for(var target : allTargets) {
+                    System.out.println(" ID=" + target.getFiducialId()
+                    + ", ambiguity=" + target.getPoseAmbiguity()
+                    + ", fieldPoseExists=" + TagLayout.getTagPose(target.getFiducialId()).isPresent());
+                }
+                System.out.println(" Has multi-tag result: " + result.getMultiTagResult().isPresent());
+*/
                 long[] tagIds = allTargets.stream()
                     .mapToLong(PhotonTrackedTarget::getFiducialId)
                     .toArray();
@@ -155,6 +163,8 @@ public class PhotonVisionSystem {
 
                 var estimate = estimator.estimateCoprocMultiTagPose(result);
                 if (estimate.isEmpty()) {
+                    //System.out.println("Multi-tag estimation failed; trying single-tag estimation");
+
                     estimate = estimator.estimateLowestAmbiguityPose(result);
                 }
                 estimate.ifPresent(val -> estimates.add(new LoggableRobotPose(val.estimatedPose, val.timestampSeconds)));
