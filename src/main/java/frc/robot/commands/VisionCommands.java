@@ -50,7 +50,7 @@ public class VisionCommands {
                 driveRequest
                     .withVelocityX(xInput.getAsDouble())
                     .withVelocityY(yInput.getAsDouble())
-                    .withRotationalRate(turnToDepot)
+                    .withRotationalRate(-turnToDepot)
             );
 
         }, drivetrain)
