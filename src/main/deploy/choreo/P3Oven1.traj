@@ -3,8 +3,8 @@
  "version":3,
  "snapshot":{
   "waypoints":[
-    {"x":0.45, "y":3.14, "heading":-0.014098449031777096, "intervals":4, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":0.5, "y":3.14, "heading":0.0007820468482206593, "intervals":3, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":0.45, "y":3.14, "heading":3.141453549626182, "intervals":3, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":0.5, "y":3.14, "heading":3.141453549626182, "intervals":3, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
@@ -13,8 +13,8 @@
  },
  "params":{
   "waypoints":[
-    {"x":{"exp":"0.45 m", "val":0.45}, "y":{"exp":"3.14 m", "val":3.14}, "heading":{"exp":"-14.098449031777095 mrad", "val":-0.014098449031777096}, "intervals":4, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
-    {"x":{"exp":"0.5 m", "val":0.5}, "y":{"exp":"3.14 m", "val":3.14}, "heading":{"exp":"0.7820468482206593 mrad", "val":0.0007820468482206593}, "intervals":3, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
+    {"x":{"exp":"0.45 m", "val":0.45}, "y":{"exp":"3.14 m", "val":3.14}, "heading":{"exp":"3.141453549626182 rad", "val":3.141453549626182}, "intervals":3, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false},
+    {"x":{"exp":"0.5 m", "val":0.5}, "y":{"exp":"3.14 m", "val":3.14}, "heading":{"exp":"3.141453549626182 rad", "val":3.141453549626182}, "intervals":3, "split":false, "fixTranslation":true, "fixHeading":true, "overrideIntervals":false}],
   "constraints":[
     {"from":"first", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
     {"from":"last", "to":null, "data":{"type":"StopPoint", "props":{}}, "enabled":true},
@@ -49,13 +49,12 @@
    "differentialTrackWidth":0.5588
   },
   "sampleType":"Swerve",
-  "waypoints":[0.0,0.14933],
+  "waypoints":[0.0,0.15796],
   "samples":[
-    {"t":0.0, "x":0.45, "y":3.14, "heading":-0.0141, "vx":0.0, "vy":0.0, "omega":0.0, "ax":8.97482, "ay":-0.00001, "alpha":2.66914, "fx":[152.49924,152.53803,152.78299,152.81637], "fy":[15.67694,-15.28736,-13.08875,12.69835]},
-    {"t":0.03733, "x":0.45625, "y":3.14, "heading":-0.01224, "vx":0.33506, "vy":0.0, "omega":0.09965, "ax":8.94905, "ay":0.00001, "alpha":2.66887, "fx":[152.02449,152.05684,152.38614,152.41574], "fy":[15.60304,-15.26508,-13.02876,12.69142]},
-    {"t":0.07467, "x":0.475, "y":3.14, "heading":-0.00666, "vx":0.66916, "vy":0.0, "omega":0.19929, "ax":-8.94905, "ay":0.00002, "alpha":-2.66884, "fx":[-152.03189,-152.04941,-152.39289,-152.40905], "fy":[-15.52633,15.3433,12.95251,-12.76828]},
-    {"t":0.112, "x":0.49375, "y":3.14, "heading":-0.00108, "vx":0.33506, "vy":0.0, "omega":0.09965, "ax":-8.97482, "ay":-0.00001, "alpha":-2.66917, "fx":[-152.51705,-152.52008,-152.79847,-152.80098], "fy":[-15.49921,15.46883,12.90911,-12.87975]},
-    {"t":0.14933, "x":0.5, "y":3.14, "heading":0.00078, "vx":0.0, "vy":0.0, "omega":0.0, "ax":0.0, "ay":0.0, "alpha":0.0, "fx":[0.0,0.0,0.0,0.0], "fy":[0.0,0.0,0.0,0.0]}],
+    {"t":0.0, "x":0.45, "y":3.14, "heading":3.14145, "vx":0.0, "vy":0.0, "omega":0.0, "ax":9.01767, "ay":0.0, "alpha":0.0, "fx":[153.38799,153.38799,153.38799,153.38799], "fy":[0.0,0.0,0.0,0.0]},
+    {"t":0.05265, "x":0.4625, "y":3.14, "heading":3.14145, "vx":0.47481, "vy":0.0, "omega":0.0, "ax":0.0, "ay":0.0, "alpha":0.0, "fx":[0.0,0.0,0.0,0.0], "fy":[0.0,0.0,0.0,0.0]},
+    {"t":0.10531, "x":0.4875, "y":3.14, "heading":3.14145, "vx":0.47481, "vy":0.0, "omega":0.0, "ax":-9.01767, "ay":0.0, "alpha":0.0, "fx":[-153.38799,-153.38799,-153.38799,-153.38799], "fy":[0.0,0.0,0.0,0.0]},
+    {"t":0.15796, "x":0.5, "y":3.14, "heading":3.14145, "vx":0.0, "vy":0.0, "omega":0.0, "ax":0.0, "ay":0.0, "alpha":0.0, "fx":[0.0,0.0,0.0,0.0], "fy":[0.0,0.0,0.0,0.0]}],
   "splits":[0]
  },
  "events":[]
