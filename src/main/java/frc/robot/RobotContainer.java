@@ -130,8 +130,9 @@ public class RobotContainer {
 
     controller.rightBumper().whileTrue(
       VisionCommands.alignToDepot(
-        vision,
+        vision, 
         drivetrain,
+        drive,
         () -> -controller.getLeftY() * MaxSpeed,
         () -> -controller.getLeftX() * MaxSpeed,
         () -> -controller.getRightX() * MaxAngularRate

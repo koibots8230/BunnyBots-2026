@@ -45,7 +45,7 @@ public final class Constants {
     public static class VisionConstants {
       public static final PIDGains TURN_PID = new PIDGains.Builder().kp(.005).build();
 
-      public static final double MAX_TURN_SPEED = 3.0;
+      public static final double MAX_TURN_SPEED = 2.0;
     }
 
     //public static final String FIXEDMOTOR_FEEDFORWARD = null;

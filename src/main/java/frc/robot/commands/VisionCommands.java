@@ -10,8 +10,8 @@ import frc.robot.Constants.VisionConstants;
 import java.util.function.DoubleSupplier;
 import org.photonvision.targeting.PhotonTrackedTarget;
 
+import com.ctre.phoenix6.mechanisms.swerve.LegacySwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Vision;
 
@@ -20,14 +20,13 @@ public class VisionCommands {
     public static Command alignToDepot(
         Vision vision,
         CommandSwerveDrivetrain drivetrain,
+        SwerveRequest.FieldCentric driveRequest,
         DoubleSupplier xInput,
         DoubleSupplier yInput,
         DoubleSupplier rotInput) {
             
         PIDController turnPID = new PIDController(VisionConstants.TURN_PID.kp, 0, 0);
         turnPID.setSetpoint(0);
-
-        SwerveRequest.RobotCentric driveRequest = new SwerveRequest.RobotCentric();
 
         return Commands.run(() -> {
             PhotonTrackedTarget depotTarget = vision.getBestTarget();
