@@ -2,12 +2,10 @@ package frc.robot.vision;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
-import static edu.wpi.first.units.Units.Meters;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Map;
+import java.util.Collections;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -17,64 +15,51 @@ import org.photonvision.simulation.PhotonCameraSim;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
 import org.photonvision.targeting.PhotonTrackedTarget;
-import org.photonvision.targeting.TargetCorner;
 
 import com.ctre.phoenix6.HootAutoReplay;
 import com.ctre.phoenix6.Utils;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.IntegerArrayPublisher;
 import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import frc.robot.Robot;
 
 public class PhotonVisionSystem {
     final AprilTagFieldLayout TagLayout;
-    /* IDs 3,4 and 19,20 are on the side of the hub that we can't shoot from, so don't include them */
-    private final int[] RedHubApriltagIds = new int[]{
-        2, /* 3, 4, */ 5, 8, 9, 10, 11
-    };
-    private final int[] BlueHubApriltagIds = new int[]{
-        18, /* 19, 20, */ 21, 24, 25, 26, 27
-    };
 
-    private final ApriltagTarget RedHub = new ApriltagTarget(Map.of(
-        2, new Translation3d(Inches.of(-23.5), Inches.of(0), Inches.of(33)),
-        5, new Translation3d(Inches.of(-23.5), Inches.of(0), Inches.of(33)),
-        8, new Translation3d(Inches.of(-23.5), Inches.of(-14), Inches.of(33)),
-        9, new Translation3d(Inches.of(-23.5), Inches.of(14), Inches.of(33)),
-        10, new Translation3d(Inches.of(-23.5), Inches.of(0), Inches.of(33)),
-        11, new Translation3d(Inches.of(-23.5), Inches.of(14), Inches.of(33))
-    ));
+    PhotonCamera targetCamera = new PhotonCamera("RightCamera");
 
-    private final ApriltagTarget BlueHub = new ApriltagTarget(Map.of(
-        18, new Translation3d(Inches.of(-23.5), Inches.of(0), Inches.of(33)),
-        21, new Translation3d(Inches.of(-23.5), Inches.of(0), Inches.of(33)),
-        24, new Translation3d(Inches.of(-23.5), Inches.of(-14), Inches.of(33)),
-        25, new Translation3d(Inches.of(-23.5), Inches.of(14), Inches.of(33)),
-        26, new Translation3d(Inches.of(-23.5), Inches.of(0), Inches.of(33)),
-        27, new Translation3d(Inches.of(-23.5), Inches.of(14), Inches.of(33))
-    ));
-
-    PhotonCamera targetCamera = new PhotonCamera("camera");
+    /**
+     * Model the camera on the right-hand side of the robot looking out from
+     * underneath the intake.
+     *
+     * This is the "right hand camera" just like your "right arm" is on your
+     * right, but people facing you look left to see that arm.
+     */
     Transform3d robotToCamera = new Transform3d(
         /* X, Y, Z */
-        new Translation3d(Meters.of(-0.5), Meters.of(0), Meters.of(0.5)),
+        new Translation3d(Inches.of(10.610),  // Forward (+) of center
+                          Inches.of(-5.747), // Right (-) of center
+                          Inches.of(8.224)), // Up (+) from floor
+
         /* Roll, Pitch, Yaw */
-        /* A pitch of -40 degrees appears to see the apriltags  */
-        new Rotation3d(Degrees.of(0), Degrees.of(-40), Degrees.of(180)));
+        new Rotation3d(Degrees.of(0), // No roll on a camera
+                       // Pitch is 20º upwards, which means -20º in the right-handed around-Y coordinate system
+                       Degrees.of(-20),
+                       // Camera is slightly cross-eyed, which means right-hand camera is facing +10º around-Z coordinate system
+                       // ... plus it's adjusted relative to already looking LEFT with respect to ROBOT-FORWARD
+                       Degrees.of(90 + 10 ))
+                       );
     
     /* Use the current robot heading to keep track of where to target when aiming for the hub */
     Supplier<Pose2d> currentRobotPose;
@@ -85,30 +70,41 @@ public class PhotonVisionSystem {
     PhotonCameraSim cameraSim = new PhotonCameraSim(targetCamera);
     VisionSystemSim visionSim = new VisionSystemSim("Camera Sim");
     LoggableRobotPose[] allPoses = new LoggableRobotPose[0];
-    double timeOfLastTrackedHubTarget = 0;
-    PhotonTrackedTarget lastTrackedHubTarget = new PhotonTrackedTarget(0, 0, 0, 0, -1, -1, 0, Transform3d.kZero, Transform3d.kZero, 0, new ArrayList<TargetCorner>(), new ArrayList<TargetCorner>());
-    Pose3d hubTarget = Pose3d.kZero;
-    Rotation2d hubHeading = Rotation2d.kZero;
 
     /* Hoot replay/autologging */
     private final HootAutoReplay autoReplay = new HootAutoReplay()
         /* We need to fetch the latest result from the photoncamera when not replaying, otherwise we need to fill the list of results when we are replaying */
         .withStructArray("Camera/PoseEstimations", LoggableRobotPose.struct, () -> allPoses, val -> allPoses = val.value)
-        .withStruct("Camera/HubTarget", Pose3d.struct, () -> hubTarget, val -> hubTarget = val.value)
-        .withStruct("Camera/HubHeading", Rotation2d.struct, () -> hubHeading, val -> hubHeading = val.value)
-        .withProtobuf("Camera/LastTrackedHubTarget", PhotonTrackedTarget.proto, () -> lastTrackedHubTarget, val -> lastTrackedHubTarget = val.value)
-        .withDouble("Camera/LastTrackedHubTargetTime", () -> timeOfLastTrackedHubTarget, val -> timeOfLastTrackedHubTarget = val.value);
+        ;
 
-    private final NetworkTable cameraTable = NetworkTableInstance.getDefault().getTable("CameraDetails");
-    private final StructPublisher<Pose3d> hubTargetPublisher = cameraTable.getStructTopic("HubTarget", Pose3d.struct).publish();
-    private final StructPublisher<Rotation2d> hubHeadingPublisher = cameraTable.getStructTopic("HubHeading", Rotation2d.struct).publish();
-    
+    private final StructArrayPublisher<Pose3d> tagPublisher = NetworkTableInstance.getDefault()
+                .getStructArrayTopic("AdvantageScope/CustomAprilTags", Pose3d.struct)
+                .publish();
+    private final StructPublisher<Pose2d> visionPosePublisher = NetworkTableInstance.getDefault().getStructTopic("Vision/EstimatedPosition", Pose2d.struct).publish();
+    private final StructPublisher<Pose3d> cameraPosePublisher = NetworkTableInstance.getDefault().getStructTopic("Vision/Cameras/Camera", Pose3d.struct).publish();
+
+    private final IntegerArrayPublisher visibleTagIdsPublisher = NetworkTableInstance.getDefault().getIntegerArrayTopic("Vision/VisibleTagIds").publish();
+
     public PhotonVisionSystem(Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
+        AprilTagFieldLayout field;
         try {
-            TagLayout = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/BunnyBots_2026.json");
+            field = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/Bunnybots_2026.json");
+
+            System.out.println("Loaded field definition: " + field + " with " + field.getTags().size() + " April tags");
         } catch (IOException ioe) {
-            throw new Error("Can't load field definition");
+            System.err.println("[PhotonVisionSystem] Failed to load field definition; proceeding with empty field");
+            ioe.printStackTrace();
+
+            field = new AprilTagFieldLayout(Collections.emptyList(), 0, 0);
         }
+
+        Pose3d[] tagPoses = field.getTags().stream()
+            .map(tag -> tag.pose)
+            .toArray(Pose3d[]::new);
+
+        tagPublisher.set(tagPoses);
+
+        TagLayout = field;
 
         estimator= new PhotonPoseEstimator(TagLayout, robotToCamera);
         this.poseConsumer = poseConsumer;
@@ -135,58 +131,39 @@ public class PhotonVisionSystem {
             visionSim.addCamera(cameraSim, robotToCamera);
 
             cameraSim.enableDrawWireframe(true);
+
+            System.out.println("Vision system configured for simulation");
         }
     }
 
     public void periodic() {
-        Alliance currentAlliance = DriverStation.getAlliance().orElse(Alliance.Red);
         if (!Utils.isReplay()) {
             /* If this is not replay, get the hardware/simulated results from the camera */
             var allResults = targetCamera.getAllUnreadResults();
             var estimates = new ArrayList<LoggableRobotPose>();
 
-            int[] hubTargetIds;
-            /* Figure out if we should use red alliance hub ids or blue alliance hub ids */
-            if (currentAlliance == Alliance.Red) {
-                hubTargetIds = RedHubApriltagIds;
-            } else {
-                hubTargetIds = BlueHubApriltagIds;
-            }
-
             /* Process them */
             for (var result : allResults) {
                 var allTargets = result.getTargets();
-                /* Pick the target with the lowest ambiguity */
-                PhotonTrackedTarget bestTarget = null;
-                for (PhotonTrackedTarget target : allTargets) {
-                    /* Check that the apriltag id is a hub ID */
-                    if (Arrays.stream(hubTargetIds).anyMatch(x -> x == target.fiducialId)) {
-                        /* If we've never assigned the best target, use this one */
-                        if (bestTarget == null) {
-                            bestTarget = target;
-                        }
-                        /* Otherwise only update the target if this is a better ambiguity */
-                        else if (target.poseAmbiguity < bestTarget.poseAmbiguity && target.poseAmbiguity > 0) {
-                            bestTarget = target;
-                        }
-                    }
+/*
+                System.out.println("PhotoVision: Received " + allTargets.size() + " targets");
+                for(var target : allTargets) {
+                    System.out.println(" ID=" + target.getFiducialId()
+                    + ", ambiguity=" + target.getPoseAmbiguity()
+                    + ", fieldPoseExists=" + TagLayout.getTagPose(target.getFiducialId()).isPresent());
                 }
-                /* And if we have a best target, use it */
-                if (bestTarget != null) {
-                    lastTrackedHubTarget = bestTarget;
-                    timeOfLastTrackedHubTarget = Utils.getCurrentTimeSeconds();
-                    Transform3d tagRelativeToRobot = lastTrackedHubTarget.bestCameraToTarget;
-                    var transformToHub = currentAlliance == Alliance.Red ? RedHub.getHubPose(lastTrackedHubTarget.fiducialId) :
-                                                          BlueHub.getHubPose(lastTrackedHubTarget.fiducialId);
-                    var robotPose = currentRobotPose.get();
-                    hubTarget = new Pose3d(robotPose).transformBy(robotToCamera).transformBy(tagRelativeToRobot).transformBy(transformToHub);
-                    var hubRelativeToRobot = hubTarget.relativeTo(new Pose3d(robotPose));
-                    hubHeading = robotPose.getRotation().plus(hubRelativeToRobot.getTranslation().toTranslation2d().getAngle()
-                            .plus(currentAlliance == Alliance.Blue ? Rotation2d.k180deg : Rotation2d.kZero));
-                }
+                System.out.println(" Has multi-tag result: " + result.getMultiTagResult().isPresent());
+*/
+                long[] tagIds = allTargets.stream()
+                    .mapToLong(PhotonTrackedTarget::getFiducialId)
+                    .toArray();
+
+                visibleTagIdsPublisher.set(tagIds);
 
                 var estimate = estimator.estimateCoprocMultiTagPose(result);
                 if (estimate.isEmpty()) {
+                    //System.out.println("Multi-tag estimation failed; trying single-tag estimation");
+
                     estimate = estimator.estimateLowestAmbiguityPose(result);
                 }
                 estimate.ifPresent(val -> estimates.add(new LoggableRobotPose(val.estimatedPose, val.timestampSeconds)));
@@ -202,9 +179,10 @@ public class PhotonVisionSystem {
         /* And process every pose we got */
         for(LoggableRobotPose pose : allPoses) {
             poseConsumer.accept(pose);
+System.out.println("PhotonVisionSystem.periodic: Sending estimated pose" + pose.estimatedPose);
+            visionPosePublisher.set(pose.estimatedPose.toPose2d());
         }
-        hubTargetPublisher.accept(hubTarget);
-        hubHeadingPublisher.accept(hubHeading);
+        cameraPosePublisher.set(new Pose3d(currentRobotPose.get()).plus(robotToCamera));
     }
 
     public void simPeriodic(Pose2d simPose) {
@@ -214,14 +192,5 @@ public class PhotonVisionSystem {
     public Field2d getSimDebugField() {
         if (!Robot.isSimulation()) return null;
         return visionSim.getDebugField();
-    }
-    public boolean isHubTargetValid() {
-        return Utils.getCurrentTimeSeconds() - timeOfLastTrackedHubTarget < 0.2;
-    }
-    public Pose3d getHubPoseRelativeToRobot() {
-        return hubTarget;
-    }
-    public Rotation2d getHeadingToHubFieldRelative() {
-        return hubHeading;
     }
 }

@@ -4,18 +4,20 @@
 
 package frc.robot;
 
-import java.io.IOException;
-
+import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import frc.robot.commands.ShooterCommands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+
+
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
-import frc.robot.Constants.ShooterConstants;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.vision.LoggableRobotPose;
+import frc.robot.vision.PhotonVisionSystem;
 import frc.robot.subsystems.*;
 import frc.robot.commands.*;
 
@@ -26,6 +28,7 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import org.photonvision.PhotonCamera;
 
+@Logged
 public class RobotContainer {
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
   private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
@@ -41,27 +44,44 @@ public class RobotContainer {
 
   private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+  public final PhotonVisionSystem photonVision = new PhotonVisionSystem(this::consumePhotonVisionMeasurement, () -> drivetrain.getState().Pose);
   private final Shooter shooter;
 
   private final Vision vision;
 
   public RobotContainer() {
     shooter = new Shooter();
-    controller = new CommandXboxController(0);
+    controller = new CommandXboxController(0); // there is also a class called XboxController, but we dont know the difference
 
     vision = new Vision();
     configureBindings();
   }
 
   private void configureBindings() {
+
       // Note that X is defined as forward according to WPILib convention,
       // and Y is defined as to the left according to WPILib convention.
+    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
+    // Trigger shootTrigger = controller.a();
+    shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
+    shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
+
+
+    
+    Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
+    // Trigger reverseShootTrigger = controller.b();
+    reverseShootTrigger.onTrue(ShooterCommands.reverseShooter(shooter));  
+    reverseShootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
+
+
+  
+
       drivetrain.setDefaultCommand(
           // Drivetrain will execute this command periodically
           drivetrain.applyRequest(() ->
-              drive.withVelocityX(-controller.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                  .withVelocityY(-controller.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                  .withRotationalRate(-controller.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
+              drive.withVelocityX(drivetrain.scaleAxis(-controller.getLeftY()) * MaxSpeed) // Drive forward with negative Y (forward)
+                  .withVelocityY(drivetrain.scaleAxis(-controller.getLeftX()) * MaxSpeed) // Drive left with negative X (left)
+                  .withRotationalRate(drivetrain.scaleAxis(-controller.getRightX()) * MaxAngularRate) // Drive counterclockwise with negative X (left)
           )
       );
 
@@ -98,10 +118,15 @@ public class RobotContainer {
       drivetrain.registerTelemetry(logger::telemeterize);
 
 
-    Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
-    // Trigger shootTrigger = new Trigger(() -> controller.getAButton());
-    shootTrigger.onTrue(shooter.setVelocityCommand(RPM.of(ShooterConstants.FLYWHEEL_RPM)));
-    shootTrigger.onFalse(shooter.setVelocityCommand(RPM.of(0)));
+    
+
+    //controller.a().onTrue(shooter.updateFeedForward());//Keyboard a
+
+    //controller.y().onTrue(shooter.startShooterCommand()); //Keyboard v
+
+    //controller.x().onTrue(shooter.reverseShooterCommand ()); //Keyboard = C
+
+    controller.x().onTrue(shooter.stopShootCommand()); // Keyboard = B
 
     controller.rightBumper().whileTrue(
       VisionCommands.alignToDepot(
@@ -110,14 +135,28 @@ public class RobotContainer {
         () -> -controller.getLeftY() * MaxSpeed,
         () -> -controller.getLeftX() * MaxSpeed,
         () -> -controller.getRightX() * MaxAngularRate
-      )
-    );
-
+      ));
   }  
 
-  public Command getAutonomousCommand() {
+    public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }
 
+  public void consumePhotonVisionMeasurement(LoggableRobotPose pose) {
+    /* Super simple, should modify to support variable standard deviations */
+    drivetrain.addVisionMeasurement(pose.estimatedPose.toPose2d(), pose.timestampSeconds);
+  }
+
+  public void periodic() {
+    photonVision.periodic();
+  }
+
+  public void simulationPeriodic() {
+    var drivetrainPose = drivetrain.m_simOdometry.getPoseMeters();
+    photonVision.simPeriodic(drivetrainPose);
+
+    var debugField = photonVision.getSimDebugField();
+    debugField.getObject("EstimatedRobot").setPose(drivetrainPose);
+  }
 }
 
