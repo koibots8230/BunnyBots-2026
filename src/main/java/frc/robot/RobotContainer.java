@@ -148,7 +148,7 @@ public class RobotContainer {
   }
 
   public void periodic() {
-    photonVision.periodic();
+    // photonVision.periodic();
   }
 
   public void simulationPeriodic() {
