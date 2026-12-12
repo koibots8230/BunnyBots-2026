@@ -18,6 +18,8 @@ import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Shooter;
 import frc.robot.Autos;
+import frc.robot.vision.LoggableRobotPose;
+import frc.robot.vision.PhotonVisionSystem;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -40,6 +42,7 @@ public class RobotContainer {
 
   private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+  public final PhotonVisionSystem vision = new PhotonVisionSystem(this::consumePhotonVisionMeasurement, () -> drivetrain.getState().Pose);
   private final Shooter shooter;
   private Autos autos;
 
@@ -119,5 +122,22 @@ public class RobotContainer {
 
   public Command getAutonomousCommand() {
     return autos.getCommandScheduler();
+  }
+
+  public void consumePhotonVisionMeasurement(LoggableRobotPose pose) {
+    /* Super simple, should modify to support variable standard deviations */
+    drivetrain.addVisionMeasurement(pose.estimatedPose.toPose2d(), pose.timestampSeconds);
+  }
+
+  public void periodic() {
+    vision.periodic();
+  }
+
+  public void simulationPeriodic() {
+    var drivetrainPose = drivetrain.m_simOdometry.getPoseMeters();
+    vision.simPeriodic(drivetrainPose);
+
+    var debugField = vision.getSimDebugField();
+    debugField.getObject("EstimatedRobot").setPose(drivetrainPose);
   }
 }
