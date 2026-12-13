@@ -7,6 +7,9 @@ import java.util.function.Supplier;
 
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.simulation.PhotonCameraSim;
+import org.photonvision.simulation.SimCameraProperties;
+import org.photonvision.simulation.VisionSystemSim;
 import org.photonvision.targeting.PhotonTrackedTarget;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
@@ -41,6 +44,8 @@ class VisionCamera {
         private long frameCounter = 0;
         private final IntegerPublisher estimateCounterPublisher;
         private long estimateCount = 0;
+
+        private PhotonCameraSim cameraSim;
 
         VisionCamera(String cameraName, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout, Supplier<Pose2d> currentRobotPose) {
             this.camera = new PhotonCamera(cameraName);
@@ -110,4 +115,11 @@ class VisionCamera {
             connectedPublisher.set(camera.isConnected());
             cameraPosePublisher.set(new Pose3d(currentRobotPose.get()).plus(robotToCamera));
         }
+
+    public void addToSimulation(VisionSystemSim visionSim, SimCameraProperties cameraProperties)
+    {
+        cameraSim = new PhotonCameraSim(camera, cameraProperties);
+        visionSim.addCamera(cameraSim, robotToCamera);
+        cameraSim.enableDrawWireframe(true);
     }
+}
