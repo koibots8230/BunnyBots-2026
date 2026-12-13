@@ -30,7 +30,6 @@ import edu.wpi.first.networktables.IntegerArrayPublisher;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
-import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import frc.robot.Robot;
 
@@ -78,33 +77,21 @@ public class PhotonVisionSystem {
         ;
 
     private final StructArrayPublisher<Pose3d> tagPublisher = NetworkTableInstance.getDefault()
-                .getStructArrayTopic("AdvantageScope/CustomAprilTags", Pose3d.struct)
+                .getStructArrayTopic("Vision/AprilTagsFieldLayout", Pose3d.struct)
                 .publish();
     private final StructPublisher<Pose2d> visionPosePublisher = NetworkTableInstance.getDefault().getStructTopic("Vision/EstimatedPosition", Pose2d.struct).publish();
     private final StructPublisher<Pose3d> cameraPosePublisher = NetworkTableInstance.getDefault().getStructTopic("Vision/Cameras/Camera", Pose3d.struct).publish();
 
     private final IntegerArrayPublisher visibleTagIdsPublisher = NetworkTableInstance.getDefault().getIntegerArrayTopic("Vision/VisibleTagIds").publish();
 
-    public PhotonVisionSystem(Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
-        AprilTagFieldLayout field;
-        try {
-            field = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/Bunnybots_2026.json");
+    public PhotonVisionSystem(AprilTagFieldLayout fieldLayout, Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
+        this.TagLayout = fieldLayout;
 
-            System.out.println("Loaded field definition: " + field + " with " + field.getTags().size() + " April tags");
-        } catch (IOException ioe) {
-            System.err.println("[PhotonVisionSystem] Failed to load field definition; proceeding with empty field");
-            ioe.printStackTrace();
-
-            field = new AprilTagFieldLayout(Collections.emptyList(), 0, 0);
-        }
-
-        Pose3d[] tagPoses = field.getTags().stream()
+        Pose3d[] tagPoses = fieldLayout.getTags().stream()
             .map(tag -> tag.pose)
             .toArray(Pose3d[]::new);
 
         tagPublisher.set(tagPoses);
-
-        TagLayout = field;
 
         estimator= new PhotonPoseEstimator(TagLayout, robotToCamera);
         this.poseConsumer = poseConsumer;

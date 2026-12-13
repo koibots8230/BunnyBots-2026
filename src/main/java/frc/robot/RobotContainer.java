@@ -4,8 +4,10 @@
 
 package frc.robot;
 
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -23,6 +25,9 @@ import frc.robot.vision.LoggableRobotPose;
 import frc.robot.vision.PhotonVisionSystem;
 
 import static edu.wpi.first.units.Units.*;
+
+import java.io.IOException;
+import java.util.Collections;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -43,10 +48,22 @@ public class RobotContainer {
 
   private final CommandXboxController controller;
   private final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
-  public final PhotonVisionSystem vision = new PhotonVisionSystem(this::consumePhotonVisionMeasurement, () -> drivetrain.getState().Pose);
+  public final PhotonVisionSystem vision;
   private final Shooter shooter;
 
   public RobotContainer() {
+    AprilTagFieldLayout field;
+    try {
+        field = new AprilTagFieldLayout(Filesystem.getDeployDirectory() + "/fields/Bunnybots_2026.json");
+    } catch (IOException ioe) {
+        System.err.println("Failed to load field definition; proceeding with empty field");
+        ioe.printStackTrace();
+
+        field = new AprilTagFieldLayout(Collections.emptyList(), 0, 0);
+    }
+
+    vision = new PhotonVisionSystem(field, this::consumePhotonVisionMeasurement, () -> drivetrain.getState().Pose);
+
     shooter = new Shooter();
     controller = new CommandXboxController(0); // there is also a class called XboxController, but we dont know the difference
     configureBindings();
