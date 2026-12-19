@@ -30,30 +30,6 @@ public class PhotonVisionSystem {
     final AprilTagFieldLayout TagLayout;
     final ArrayList<VisionCamera> cameras = new ArrayList<VisionCamera>();
 
-    PhotonCamera targetCamera = new PhotonCamera("RightCamera");
-
-    /**
-     * Model the camera on the right-hand side of the robot looking out from
-     * underneath the intake.
-     *
-     * This is the "right hand camera" just like your "right arm" is on your
-     * right, but people facing you look left to see that arm.
-     */
-    Transform3d robotToCamera = new Transform3d(
-        /* X, Y, Z */
-        new Translation3d(Inches.of(10.610),  // Forward (+) of center
-                          Inches.of(-5.747), // Right (-) of center
-                          Inches.of(8.224)), // Up (+) from floor
-
-        /* Roll, Pitch, Yaw */
-        new Rotation3d(Degrees.of(0), // No roll on a camera
-                       // Pitch is 20º upwards, which means -20º in the right-handed around-Y coordinate system
-                       Degrees.of(-20),
-                       // Camera is slightly cross-eyed, which means right-hand camera is facing +10º around-Z coordinate system
-                       // ... plus it's adjusted relative to already looking LEFT with respect to ROBOT-FORWARD
-                       Degrees.of(90 + 10 ))
-                       );
-    
     /* Use the current robot heading to keep track of where to target when aiming for the hub */
     private final Consumer<LoggableRobotPose> poseConsumer;
 
@@ -70,7 +46,10 @@ public class PhotonVisionSystem {
                 .getStructArrayTopic("Vision/AprilTagsFieldLayout", Pose3d.struct)
                 .publish();
 
-    public PhotonVisionSystem(AprilTagFieldLayout fieldLayout, Consumer<LoggableRobotPose> poseConsumer, Supplier<Pose2d> currentRobotPose) {
+    public PhotonVisionSystem(AprilTagFieldLayout fieldLayout,
+                              Consumer<LoggableRobotPose> poseConsumer,
+                              Supplier<Pose2d> currentRobotPose)
+    {
         this.TagLayout = fieldLayout;
 
         Pose3d[] tagPoses = fieldLayout.getTags().stream()
