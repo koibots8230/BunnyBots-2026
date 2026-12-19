@@ -97,8 +97,8 @@ public class RobotContainer {
     cameras.add(new VisionCamera("RightCamera",
                 new Transform3d(
                     new Translation3d(Inches.of(10.610),  // Forward (+) of center
-                                      Inches.of(5.747), // Left (+) of center
-                                      Inches.of(8.224)), // Up (+) from floor
+                                      Inches.of(5.747),   // Left (+) of center
+                                      Inches.of(8.224)),  // Up (+) from floor
 
                     /* Roll, Pitch, Yaw */
                     new Rotation3d(Degrees.of(0), // No roll on a camera
@@ -106,7 +106,7 @@ public class RobotContainer {
                                    Degrees.of(-20),
                                    // Camera is slightly cross-eyed, which means right-hand camera is facing +10º around-Z coordinate system
                                    // ... plus it's adjusted relative to already looking LEFT with respect to ROBOT-FORWARD
-                                   Degrees.of(90 + 10 ))
+                                   Degrees.of(90 + 10))
                                    ),
                 tagLayout,
                 currentRobotPose));
