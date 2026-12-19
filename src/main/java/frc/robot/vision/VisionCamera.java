@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -17,11 +19,14 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.networktables.BooleanPublisher;
+import edu.wpi.first.networktables.BooleanEntry;
+import edu.wpi.first.networktables.DoublePublisher;
 import edu.wpi.first.networktables.IntegerArrayPublisher;
 import edu.wpi.first.networktables.IntegerPublisher;
 import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructPublisher;
+import edu.wpi.first.wpilibj.Timer;
 
 /**
  * A VisionCamera intended to encapsulate everything to support an individual
@@ -47,6 +52,16 @@ public class VisionCamera {
 
         private PhotonCameraSim cameraSim;
 
+        private final BooleanEntry frameRateEnabledEntry;
+        private final DoublePublisher frameRatePublisher;
+
+        // Rolling frame timestamp window
+        private final Deque<Double> frameTimestamps = new ArrayDeque<>();
+        private static final double FRAME_RATE_WINDOW_SECONDS = 1.0;
+        private double currentFrameRate = 0.0;
+        private double lastFrameTimestamp = 0.0;
+        private static final double FRAME_RATE_TIMEOUT_SECONDS = 0.5;
+
         public VisionCamera(String cameraName, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout, Supplier<Pose2d> currentRobotPose) {
             this.camera = new PhotonCamera(cameraName);
             this.robotToCamera = robotToCamera;
@@ -60,6 +75,8 @@ public class VisionCamera {
             visibleTagIdsPublisher = cameraTable.getIntegerArrayTopic("VisibleTagIds").publish();
             frameCounterPublisher = cameraTable.getIntegerTopic("FramesReceived").publish();
             estimateCounterPublisher = cameraTable.getIntegerTopic("PoseEstimates").publish();
+            frameRatePublisher = cameraTable.getDoubleTopic("FrameRate").publish();
+            frameRateEnabledEntry = cameraTable.getBooleanTopic("FrameRateEnabled").getEntry(false);
         }
 
         public boolean isConnected() {
@@ -74,6 +91,11 @@ public class VisionCamera {
             /* Process them */
             for (var result : allResults) {
                 ++frameCounter;
+
+                if (frameRateEnabledEntry.get()) {
+                    updateFrameRate(result.getTimestampSeconds());
+                }
+
                 var allTargets = result.getTargets();
 /*
                 System.out.println("PhotoVision: camera " + camera.getName() + " received " + allTargets.size() + " targets");
@@ -114,7 +136,58 @@ public class VisionCamera {
         public void updateTelemetry() {
             connectedPublisher.set(camera.isConnected());
             cameraPosePublisher.set(new Pose3d(currentRobotPose.get()).plus(robotToCamera));
+            checkFrameRateTimeout();
         }
+
+    private void checkFrameRateTimeout() {
+        if (!frameRateEnabledEntry.get()) {
+            return;
+        }
+
+        double now = Timer.getFPGATimestamp();
+
+        if (currentFrameRate != 0 && now - lastFrameTimestamp > FRAME_RATE_TIMEOUT_SECONDS) {
+            frameTimestamps.clear();
+            currentFrameRate = 0.0;
+            frameRatePublisher.set(0.0);
+        }
+    }
+
+    private void updateFrameRate(double timestampSeconds) {
+        // Don't calculate FPS when diagnostics are disabled.
+        if (!frameRateEnabledEntry.get()) {
+            if (!frameTimestamps.isEmpty()) {
+                frameTimestamps.clear();
+                currentFrameRate = 0.0;
+                frameRatePublisher.set(0.0);
+            }
+            return;
+        }
+
+        lastFrameTimestamp = Timer.getFPGATimestamp();
+
+        frameTimestamps.addLast(timestampSeconds);
+
+        // Remove timestamps outside the rolling window
+        while (!frameTimestamps.isEmpty() &&
+            timestampSeconds - frameTimestamps.peekFirst()
+                > FRAME_RATE_WINDOW_SECONDS) {
+            frameTimestamps.removeFirst();
+        }
+
+        // Calculate FPS using the oldest and newest samples
+        if (frameTimestamps.size() >= 2) {
+            double elapsedTime =
+                frameTimestamps.peekLast() - frameTimestamps.peekFirst();
+
+            currentFrameRate =
+                (frameTimestamps.size() - 1) / elapsedTime;
+        } else {
+            currentFrameRate = 0.0;
+        }
+
+        frameRatePublisher.set(currentFrameRate);
+    }
 
     public void addToSimulation(VisionSystemSim visionSim, SimCameraProperties cameraProperties)
     {
