@@ -1,13 +1,10 @@
 package frc.robot.vision;
 
-import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.Inches;
-
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import org.photonvision.PhotonCamera;
 import org.photonvision.simulation.SimCameraProperties;
 import org.photonvision.simulation.VisionSystemSim;
 
@@ -18,9 +15,6 @@ import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
@@ -47,8 +41,8 @@ public class PhotonVisionSystem {
                 .publish();
 
     public PhotonVisionSystem(AprilTagFieldLayout fieldLayout,
-                              Consumer<LoggableRobotPose> poseConsumer,
-                              Supplier<Pose2d> currentRobotPose)
+                              Collection<VisionCamera> cameras,
+                              Consumer<LoggableRobotPose> poseConsumer)
     {
         this.TagLayout = fieldLayout;
 
@@ -59,7 +53,7 @@ public class PhotonVisionSystem {
         tagPublisher.set(tagPoses);
 
         this.poseConsumer = poseConsumer;
-        initCameras(currentRobotPose);
+        this.cameras.addAll(cameras);
 
         // ----- Simulation
         if (Robot.isSimulation()) {
@@ -85,35 +79,6 @@ public class PhotonVisionSystem {
 
             System.out.println("Vision system configured for simulation");
         }
-    }
-
-    private void initCameras(Supplier<Pose2d> currentRobotPose) {
-        /**
-         * Right camera.
-         * 
-         * Model the camera on the right-hand side of the robot looking out from
-         * underneath the intake.
-         *
-         * This is the "right hand camera" just like your "right arm" is on your
-         * right, but people facing you look left to see that arm.
-
-         */
-        cameras.add(new VisionCamera("RightCamera",
-                    new Transform3d(
-                        new Translation3d(Inches.of(10.610),  // Forward (+) of center
-                                        Inches.of(-5.747), // Right (-) of center
-                                        Inches.of(8.224)), // Up (+) from floor
-
-                        /* Roll, Pitch, Yaw */
-                        new Rotation3d(Degrees.of(0), // No roll on a camera
-                                    // Pitch is 20º upwards, which means -20º in the right-handed around-Y coordinate system
-                                    Degrees.of(-20),
-                                    // Camera is slightly cross-eyed, which means right-hand camera is facing +10º around-Z coordinate system
-                                    // ... plus it's adjusted relative to already looking LEFT with respect to ROBOT-FORWARD
-                                    Degrees.of(90 + 10 ))
-                                    ),
-                    TagLayout,
-                    currentRobotPose));
     }
 
     public void periodic() {

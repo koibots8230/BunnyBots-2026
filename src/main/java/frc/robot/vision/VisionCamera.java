@@ -30,7 +30,7 @@ import edu.wpi.first.networktables.StructPublisher;
  * Information about the camera and its status will be published to
  * NetworkTables using the table <code>Vision/Cameras/[cameraName]</code>.
  */
-class VisionCamera {
+public class VisionCamera {
         private final PhotonCamera camera;
         private final PhotonPoseEstimator poseEstimator;
         private final Transform3d robotToCamera;
@@ -47,7 +47,7 @@ class VisionCamera {
 
         private PhotonCameraSim cameraSim;
 
-        VisionCamera(String cameraName, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout, Supplier<Pose2d> currentRobotPose) {
+        public VisionCamera(String cameraName, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout, Supplier<Pose2d> currentRobotPose) {
             this.camera = new PhotonCamera(cameraName);
             this.robotToCamera = robotToCamera;
             this.poseEstimator = new PhotonPoseEstimator(fieldLayout, robotToCamera);

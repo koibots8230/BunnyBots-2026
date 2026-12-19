@@ -4,9 +4,14 @@
 
 package frc.robot;
 
+import edu.wpi.first.apriltag.AprilTag;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.epilogue.Logged;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -23,11 +28,15 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
 import frc.robot.vision.LoggableRobotPose;
 import frc.robot.vision.PhotonVisionSystem;
+import frc.robot.vision.VisionCamera;
 
 import static edu.wpi.first.units.Units.*;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.function.Supplier;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -62,11 +71,45 @@ public class RobotContainer {
         field = new AprilTagFieldLayout(Collections.emptyList(), 0, 0);
     }
 
-    vision = new PhotonVisionSystem(field, this::consumePhotonVisionMeasurement, () -> drivetrain.getState().Pose);
+    ArrayList<VisionCamera> cameras = new ArrayList<>();
+    initCameras(field, () -> drivetrain.getState().Pose, cameras);
+
+    vision = new PhotonVisionSystem(field, cameras, this::consumePhotonVisionMeasurement);
 
     shooter = new Shooter();
     controller = new CommandXboxController(0); // there is also a class called XboxController, but we dont know the difference
     configureBindings();
+  }
+
+  private void initCameras(AprilTagFieldLayout tagLayout,
+                           Supplier<Pose2d> currentRobotPose,
+                           Collection<VisionCamera> cameras)
+  {
+    /**
+     * Right camera.
+     *
+     * Model the camera on the right-hand side of the robot looking out from
+     * underneath the intake.
+     *
+     * This is the "right hand camera" just like your "right arm" is on your
+     * right, but people facing you look left to see that arm.
+    */
+    cameras.add(new VisionCamera("RightCamera",
+                new Transform3d(
+                    new Translation3d(Inches.of(10.610),  // Forward (+) of center
+                                    Inches.of(-5.747), // Right (-) of center
+                                    Inches.of(8.224)), // Up (+) from floor
+
+                    /* Roll, Pitch, Yaw */
+                    new Rotation3d(Degrees.of(0), // No roll on a camera
+                                // Pitch is 20º upwards, which means -20º in the right-handed around-Y coordinate system
+                                Degrees.of(-20),
+                                // Camera is slightly cross-eyed, which means right-hand camera is facing +10º around-Z coordinate system
+                                // ... plus it's adjusted relative to already looking LEFT with respect to ROBOT-FORWARD
+                                Degrees.of(90 + 10 ))
+                                ),
+                tagLayout,
+                currentRobotPose));
   }
 
   private void configureBindings() {
