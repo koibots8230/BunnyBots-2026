@@ -4,7 +4,6 @@
 
 package frc.robot;
 
-import edu.wpi.first.apriltag.AprilTag;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.epilogue.Logged;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -12,25 +11,21 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
+import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.subsystems.Shooter;
-import frc.robot.commands.ShooterCommands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-
-
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.robot.subsystems.Shooter;
+import frc.robot.commands.ShooterCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-
 import frc.robot.vision.LoggableRobotPose;
 import frc.robot.vision.PhotonVisionSystem;
 import frc.robot.vision.VisionCamera;
-
-import static edu.wpi.first.units.Units.*;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -93,7 +88,7 @@ public class RobotContainer {
      *
      * This is the "right hand camera" just like your "right arm" is on your
      * right, but people facing you look left to see that arm.
-    */
+     */
     cameras.add(new VisionCamera("RightCamera",
                 new Transform3d(
                     new Translation3d(Inches.of(10.610),  // Forward (+) of center
@@ -113,32 +108,26 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-
       // Note that X is defined as forward according to WPILib convention,
       // and Y is defined as to the left according to WPILib convention.
     Trigger shootTrigger = new Trigger(() -> controller.getRightTriggerAxis() > 0.15);
     // Trigger shootTrigger = controller.a();
     shootTrigger.onTrue(ShooterCommands.startShooter(shooter));
     shootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
-
-
     
     Trigger reverseShootTrigger = new Trigger(() -> controller.getLeftTriggerAxis() > 0.15);
     // Trigger reverseShootTrigger = controller.b();
     reverseShootTrigger.onTrue(ShooterCommands.reverseShooter(shooter));  
     reverseShootTrigger.onFalse(ShooterCommands.stopShooter(shooter));
 
-
-  
-
-      drivetrain.setDefaultCommand(
-          // Drivetrain will execute this command periodically
-          drivetrain.applyRequest(() ->
-              drive.withVelocityX(drivetrain.scaleAxis(-controller.getLeftY()) * MaxSpeed) // Drive forward with negative Y (forward)
-                  .withVelocityY(drivetrain.scaleAxis(-controller.getLeftX()) * MaxSpeed) // Drive left with negative X (left)
-                  .withRotationalRate(drivetrain.scaleAxis(-controller.getRightX()) * MaxAngularRate) // Drive counterclockwise with negative X (left)
-          )
-      );
+    drivetrain.setDefaultCommand(
+        // Drivetrain will execute this command periodically
+        drivetrain.applyRequest(() ->
+            drive.withVelocityX(drivetrain.scaleAxis(-controller.getLeftY()) * MaxSpeed) // Drive forward with negative Y (forward)
+                .withVelocityY(drivetrain.scaleAxis(-controller.getLeftX()) * MaxSpeed) // Drive left with negative X (left)
+                .withRotationalRate(drivetrain.scaleAxis(-controller.getRightX()) * MaxAngularRate) // Drive counterclockwise with negative X (left)
+        )
+    );
 
       // Idle while the robot is disabled. This ensures the configured
       // neutral mode is applied to the drive motors while disabled.
@@ -172,9 +161,6 @@ public class RobotContainer {
 
       drivetrain.registerTelemetry(logger::telemeterize);
 
-
-    
-
     //controller.a().onTrue(shooter.updateFeedForward());//Keyboard a
 
     //controller.y().onTrue(shooter.startShooterCommand()); //Keyboard v
@@ -182,10 +168,9 @@ public class RobotContainer {
     //controller.x().onTrue(shooter.reverseShooterCommand ()); //Keyboard = C
 
     controller.x().onTrue(shooter.stopShootCommand()); // Keyboard = B
-  }  
+  }
 
-
-    public Command getAutonomousCommand() {
+  public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }
 
