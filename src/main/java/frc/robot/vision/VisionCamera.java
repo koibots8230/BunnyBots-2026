@@ -77,6 +77,7 @@ public class VisionCamera {
             estimateCounterPublisher = cameraTable.getIntegerTopic("PoseEstimates").publish();
             frameRatePublisher = cameraTable.getDoubleTopic("FrameRate").publish();
             frameRateEnabledEntry = cameraTable.getBooleanTopic("FrameRateEnabled").getEntry(false);
+            frameRateEnabledEntry.setDefault(false);
         }
 
         public boolean isConnected() {
