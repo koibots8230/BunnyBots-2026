@@ -58,9 +58,11 @@ public class VisionCamera {
     // Rolling frame timestamp window
     private final Deque<Double> frameTimestamps = new ArrayDeque<>();
     private static final double FRAME_RATE_WINDOW_SECONDS = 1.0;
-    private double currentFrameRate = 0.0;
+    private double currentFrameRate = 0.0; // FPS
     private double lastFrameTimestamp = 0.0;
     private static final double FRAME_RATE_TIMEOUT_SECONDS = 0.5;
+    private double lastVisibleTagTimestamp = 0.0;
+    private static final double APRIL_TAG_VISIBLE_TIMEOUT_SECONDS = 0.25;
 
     public VisionCamera(String cameraName, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout, Supplier<Pose2d> currentRobotPose) {
         this.camera = new PhotonCamera(cameraName);
@@ -129,7 +131,15 @@ public class VisionCamera {
 
         frameCounterPublisher.set(frameCounter);
         estimateCounterPublisher.set(estimateCount);
-        visibleTagIdsPublisher.set(visibleTagIds.stream().mapToLong(Integer::longValue).toArray());
+
+        double now = Timer.getFPGATimestamp();
+
+        if(!visibleTagIds.isEmpty()) {
+            visibleTagIdsPublisher.set(visibleTagIds.stream().mapToLong(Integer::longValue).toArray());
+            lastVisibleTagTimestamp = now;
+        } else if ((now - lastVisibleTagTimestamp) > APRIL_TAG_VISIBLE_TIMEOUT_SECONDS) {
+            visibleTagIdsPublisher.set(new long[0]);
+        }
 
         return estimates;
     }
