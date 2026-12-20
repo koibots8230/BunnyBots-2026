@@ -36,109 +36,109 @@ import edu.wpi.first.wpilibj.Timer;
  * NetworkTables using the table <code>Vision/Cameras/[cameraName]</code>.
  */
 public class VisionCamera {
-        private final PhotonCamera camera;
-        private final PhotonPoseEstimator poseEstimator;
-        private final Transform3d robotToCamera;
-        private final Supplier<Pose2d> currentRobotPose;
+    private final PhotonCamera camera;
+    private final PhotonPoseEstimator poseEstimator;
+    private final Transform3d robotToCamera;
+    private final Supplier<Pose2d> currentRobotPose;
 
-        private final BooleanPublisher connectedPublisher;
-        private final StructPublisher<Pose2d> visionPosePublisher;
-        private final StructPublisher<Pose3d> cameraPosePublisher;
-        private final IntegerArrayPublisher visibleTagIdsPublisher;
-        private final IntegerPublisher frameCounterPublisher;
-        private long frameCounter = 0;
-        private final IntegerPublisher estimateCounterPublisher;
-        private long estimateCount = 0;
+    private final BooleanPublisher connectedPublisher;
+    private final StructPublisher<Pose2d> visionPosePublisher;
+    private final StructPublisher<Pose3d> cameraPosePublisher;
+    private final IntegerArrayPublisher visibleTagIdsPublisher;
+    private final IntegerPublisher frameCounterPublisher;
+    private long frameCounter = 0;
+    private final IntegerPublisher estimateCounterPublisher;
+    private long estimateCount = 0;
 
-        private PhotonCameraSim cameraSim;
+    private PhotonCameraSim cameraSim;
 
-        private final BooleanEntry frameRateEnabledEntry;
-        private final DoublePublisher frameRatePublisher;
+    private final BooleanEntry frameRateEnabledEntry;
+    private final DoublePublisher frameRatePublisher;
 
-        // Rolling frame timestamp window
-        private final Deque<Double> frameTimestamps = new ArrayDeque<>();
-        private static final double FRAME_RATE_WINDOW_SECONDS = 1.0;
-        private double currentFrameRate = 0.0;
-        private double lastFrameTimestamp = 0.0;
-        private static final double FRAME_RATE_TIMEOUT_SECONDS = 0.5;
+    // Rolling frame timestamp window
+    private final Deque<Double> frameTimestamps = new ArrayDeque<>();
+    private static final double FRAME_RATE_WINDOW_SECONDS = 1.0;
+    private double currentFrameRate = 0.0;
+    private double lastFrameTimestamp = 0.0;
+    private static final double FRAME_RATE_TIMEOUT_SECONDS = 0.5;
 
-        public VisionCamera(String cameraName, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout, Supplier<Pose2d> currentRobotPose) {
-            this.camera = new PhotonCamera(cameraName);
-            this.robotToCamera = robotToCamera;
-            this.poseEstimator = new PhotonPoseEstimator(fieldLayout, robotToCamera);
-            this.currentRobotPose = currentRobotPose;
+    public VisionCamera(String cameraName, Transform3d robotToCamera, AprilTagFieldLayout fieldLayout, Supplier<Pose2d> currentRobotPose) {
+        this.camera = new PhotonCamera(cameraName);
+        this.robotToCamera = robotToCamera;
+        this.poseEstimator = new PhotonPoseEstimator(fieldLayout, robotToCamera);
+        this.currentRobotPose = currentRobotPose;
 
-            NetworkTable cameraTable = NetworkTableInstance.getDefault().getTable("Vision/Cameras/" + cameraName);
-            connectedPublisher = cameraTable.getBooleanTopic("Connected").publish();
-            cameraPosePublisher = cameraTable.getStructTopic("CameraPose", Pose3d.struct).publish();
-            visionPosePublisher = cameraTable.getStructTopic("EstimatedPose", Pose2d.struct).publish();
-            visibleTagIdsPublisher = cameraTable.getIntegerArrayTopic("VisibleTagIds").publish();
-            frameCounterPublisher = cameraTable.getIntegerTopic("FramesReceived").publish();
-            estimateCounterPublisher = cameraTable.getIntegerTopic("PoseEstimates").publish();
-            frameRatePublisher = cameraTable.getDoubleTopic("FrameRate").publish();
-            frameRateEnabledEntry = cameraTable.getBooleanTopic("FrameRateEnabled").getEntry(false);
-            frameRateEnabledEntry.setDefault(false);
-        }
+        NetworkTable cameraTable = NetworkTableInstance.getDefault().getTable("Vision/Cameras/" + cameraName);
+        connectedPublisher = cameraTable.getBooleanTopic("Connected").publish();
+        cameraPosePublisher = cameraTable.getStructTopic("CameraPose", Pose3d.struct).publish();
+        visionPosePublisher = cameraTable.getStructTopic("EstimatedPose", Pose2d.struct).publish();
+        visibleTagIdsPublisher = cameraTable.getIntegerArrayTopic("VisibleTagIds").publish();
+        frameCounterPublisher = cameraTable.getIntegerTopic("FramesReceived").publish();
+        estimateCounterPublisher = cameraTable.getIntegerTopic("PoseEstimates").publish();
+        frameRatePublisher = cameraTable.getDoubleTopic("FrameRate").publish();
+        frameRateEnabledEntry = cameraTable.getBooleanTopic("FrameRateEnabled").getEntry(false);
+        frameRateEnabledEntry.setDefault(false);
+    }
 
-        public boolean isConnected() {
-           return camera.isConnected();
-        }
+    public boolean isConnected() {
+        return camera.isConnected();
+    }
 
-        public List<LoggableRobotPose> getUnreadPoseEstimates() {
-            var allResults = camera.getAllUnreadResults();
-            var estimates = new ArrayList<LoggableRobotPose>();
-            var visibleTagIds = new HashSet<Integer>();
+    public List<LoggableRobotPose> getUnreadPoseEstimates() {
+        var allResults = camera.getAllUnreadResults();
+        var estimates = new ArrayList<LoggableRobotPose>();
+        var visibleTagIds = new HashSet<Integer>();
 
-            /* Process them */
-            for (var result : allResults) {
-                ++frameCounter;
+        /* Process them */
+        for (var result : allResults) {
+            ++frameCounter;
 
-                if (frameRateEnabledEntry.get()) {
-                    updateFrameRate(result.getTimestampSeconds());
-                }
+            if (frameRateEnabledEntry.get()) {
+                updateFrameRate(result.getTimestampSeconds());
+            }
 
-                var allTargets = result.getTargets();
+            var allTargets = result.getTargets();
 /*
-                System.out.println("PhotoVision: camera " + camera.getName() + " received " + allTargets.size() + " targets");
-                for(var target : allTargets) {
-                    System.out.println(" ID=" + target.getFiducialId()
-                    + ", ambiguity=" + target.getPoseAmbiguity()
-                    + ", fieldPoseExists=" + TagLayout.getTagPose(target.getFiducialId()).isPresent());
-                }
-                System.out.println(" Has multi-tag result: " + result.getMultiTagResult().isPresent());
+            System.out.println("PhotoVision: camera " + camera.getName() + " received " + allTargets.size() + " targets");
+            for(var target : allTargets) {
+                System.out.println(" ID=" + target.getFiducialId()
+                + ", ambiguity=" + target.getPoseAmbiguity()
+                + ", fieldPoseExists=" + TagLayout.getTagPose(target.getFiducialId()).isPresent());
+            }
+            System.out.println(" Has multi-tag result: " + result.getMultiTagResult().isPresent());
 */
-                allTargets.stream().map(PhotonTrackedTarget::getFiducialId).forEach(id -> visibleTagIds.add(id));
+            allTargets.stream().map(PhotonTrackedTarget::getFiducialId).forEach(id -> visibleTagIds.add(id));
 
-                var estimate = poseEstimator.estimateCoprocMultiTagPose(result);
-                if (estimate.isEmpty()) {
-                    //System.out.println("Multi-tag estimation failed; trying single-tag estimation");
+            var estimate = poseEstimator.estimateCoprocMultiTagPose(result);
+            if (estimate.isEmpty()) {
+                //System.out.println("Multi-tag estimation failed; trying single-tag estimation");
 
-                    estimate = poseEstimator.estimateLowestAmbiguityPose(result);
-                }
-                if(estimate.isPresent()) {
-                    ++estimateCount;
-                    var val = estimate.get();
-                    estimates.add(new LoggableRobotPose(val.estimatedPose, val.timestampSeconds));
-                }
+                estimate = poseEstimator.estimateLowestAmbiguityPose(result);
             }
-
-            /* And process every pose we got */
-            for(LoggableRobotPose pose : estimates) {
-                visionPosePublisher.set(pose.estimatedPose.toPose2d());
+            if(estimate.isPresent()) {
+                ++estimateCount;
+                var val = estimate.get();
+                estimates.add(new LoggableRobotPose(val.estimatedPose, val.timestampSeconds));
             }
-
-            frameCounterPublisher.set(frameCounter);
-            estimateCounterPublisher.set(estimateCount);
-            visibleTagIdsPublisher.set(visibleTagIds.stream().mapToLong(Integer::longValue).toArray());
-
-            return estimates;
         }
 
-        public void updateTelemetry() {
-            connectedPublisher.set(camera.isConnected());
-            cameraPosePublisher.set(new Pose3d(currentRobotPose.get()).plus(robotToCamera));
-            checkFrameRateTimeout();
+        /* And process every pose we got */
+        for(LoggableRobotPose pose : estimates) {
+            visionPosePublisher.set(pose.estimatedPose.toPose2d());
         }
+
+        frameCounterPublisher.set(frameCounter);
+        estimateCounterPublisher.set(estimateCount);
+        visibleTagIdsPublisher.set(visibleTagIds.stream().mapToLong(Integer::longValue).toArray());
+
+        return estimates;
+    }
+
+    public void updateTelemetry() {
+        connectedPublisher.set(camera.isConnected());
+        cameraPosePublisher.set(new Pose3d(currentRobotPose.get()).plus(robotToCamera));
+        checkFrameRateTimeout();
+    }
 
     private void checkFrameRateTimeout() {
         if (!frameRateEnabledEntry.get()) {
